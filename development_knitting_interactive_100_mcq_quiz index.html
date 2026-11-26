@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Development Knitting — Interactive 100 MCQ Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+    body {
+      font-family: 'Noto Sans Sinhala', 'Nirmala UI', 'DejaVu Sans', sans-serif;
+    }
+    .option-card {
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .palette-btn {
+      transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .palette-btn:hover {
+      transform: scale(1.04);
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-emerald-600 selection:text-white">
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <script>
+    /**
+     * Complete 100-question Sinhala MCQ Bank mapped accurately to
+     * "Technical Leafelet 2026-01-14" (Development Knitting).
+     * Each item contains:
+     *  - id: 1..100
+     *  - section: 'yarn' | 'machine' | 'knitting' | 'software' | 'mos'
+     *  - question: Sinhala stem
+     *  - options: [A, B, C, D]
+     *  - correct: 0..3 index
+     *  - explanation: Sinhala rationale referencing the technical handbook
+     */
+    const SECTIONS = [
+      {
+        id: 'yarn',
+        title: 'Yarn පිළිබඳ දැනුම',
+        subtitle: 'ස්වභාවික, කෘතීම, මිශ්‍ර Yarn, ඒකක, Twist, Specialty & Feeding',
+        rangeLabel: 'ප්‍රශ්න 1–25'
+      },
+      {
+        id: 'machine',
+        title: 'Machine Knowledge & කොටස්',
+        subtitle: 'SANTONI SM8, Top2 මාදිලි, Needles, Sinkers, KTF, ROJ, Blowers & Cleaning',
+        rangeLabel: 'ප්‍රශ්න 26–50'
+      },
+      {
+        id: 'knitting',
+        title: 'Knitting Knowledge & Style Process',
+        subtitle: 'Knit/Tuck/Miss/Float, CPI/WPI/GSM, Loop Length, Style Stages, Checking & Laying',
+        rangeLabel: 'ප්‍රශ්න 51–75'
+      },
+      {
+        id: 'software',
+        title: 'Software Handling & Nautilus Codes',
+        subtitle: 'Function Keys F0–F9, Chain Reset, Tab & Space Shortcuts, ROJ Switch & Nautilus Codes',
+        rangeLabel: 'ප්‍රශ්න 76–88'
+      },
+      {
+        id: 'mos',
+        title: 'MOS, Daily Routine, Cam Path & Management',
+        subtitle: 'MOS, 7 Wastes, 5S, Kaizen, SOP, Demarcation, 6:55/7:20 Routine, Cam Path A–P & Team',
+        rangeLabel: 'ප්‍රශ්න 89–100'
+      }
+    ];
+
+    const QUESTIONS = [
+      // ================= 1. YARN KNOWLEDGE (1 - 25) =================
+      {
+        id: 1,
+        section: 'yarn',
+        question: 'අප භාවිතා කරන Yarn (නූල්) ප්‍රධාන කොටස් කීයකට වෙන් කළ හැකිද?',
+        options: ['කොටස් 2කට', 'කොටස් 3කට', 'කොටස් 4කට', 'කොටස් 5කට'],
+        correct: 1,
+        explanation: 'අත් පොතට අනුව අප භාවිතා කරන Yarn ප්‍රධාන කොටස් 3කට (ස්වභාවික Yarn, කෘතීම Yarn සහ මිශ්‍ර Yarn) වෙන් කළ හැකිය.'
+      },
+      {
+        id: 2,
+        section: 'yarn',
+        question: 'පහත සඳහන් ඒවායින් ස්වභාවික (Natural) Yarn වර්ගයක් නොවන්නේ කුමක්ද?',
+        options: ['Wool සහ Cotton', 'Modal සහ Linen', 'Silk, Bamboo සහ Yak', 'Spandex සහ Filament'],
+        correct: 3,
+        explanation: 'Wool, Cotton, Modal, Linen, Silk, Bamboo සහ Yak යනු ස්වභාවික Yarn වර්ග වන අතර Spandex සහ Filament කෘතීම (Synthetic) Yarn වර්ග වේ.'
+      },
+      {
+        id: 3,
+        section: 'yarn',
+        question: 'ස්වභාවික Yarn ගණනය කිරීමේදී සැලකිල්ලට ගන්නා මූලික මූලධර්මය කුමක්ද?',
+        options: ['දිග නියතව තබා බර වෙනස් වීම', 'බර නියතව තබා ගනිමින් දිග වෙනස් වීම', 'උෂ්ණත්වය නියතව තබා ඝනත්වය මැනීම', 'පොටවල් ගණන අනුව පමණක් මැනීම'],
+        correct: 1,
+        explanation: 'ස්වභාවික Yarn ගණනය කිරීමේදී බර නියතව තබා ගනිමින් දිග වෙනස් වීම සැලකිල්ලට ගනී.'
+      },
+      {
+        id: 4,
+        section: 'yarn',
+        question: 'ස්වභාවික Yarn මනින NE ක්‍රමය යනු කුමක්ද?',
+        options: ['ග්‍රෑම් එකකට අල්ලන මීටර් ප්‍රමාණය', 'රාත්තලකට අල්ලන යාර 840 කැරලි ප්‍රමාණය', 'මීටර් 1000ක බර ග්‍රෑම් වලින්', 'මීටර් 9000ක බර ග්‍රෑම් වලින්'],
+        correct: 1,
+        explanation: 'NE ක්‍රමය යනු රාත්තලකට (lb) අල්ලන යාර 840 කැරලි ප්‍රමාණයයි.'
+      },
+      {
+        id: 5,
+        section: 'yarn',
+        question: 'ග්‍රෑම් එකකට අල්ලන මීටර් ප්‍රමාණය මගින් මනින ස්වභාවික Yarn මිනුම් ඒකකය කුමක්ද?',
+        options: ['NE ක්‍රමය', 'Denier ක්‍රමය', 'NM ක්‍රමය', 'Tex ක්‍රමය'],
+        correct: 2,
+        explanation: 'NM ක්‍රමය මගින් ග්‍රෑම් එකකට (g) අල්ලන මීටර් (m) ප්‍රමාණය මනිනු ලබයි (උදා: NM 100/2, NM 85/1).'
+      },
+      {
+        id: 6,
+        section: 'yarn',
+        question: 'ස්වභාවික Yarn වල දක්නට ලැබෙන විශේෂ ලක්ෂණයක් වන්නේ කුමක්ද?',
+        options: ['මුල සිට අග දක්වා සිහින් ඒකාකාරී කෙඳි තිබීම', 'කෙටි කෙඳි සහිත වීම, රළු බව සහ ශක්තිමත් බවින් අඩු වීම', 'නැවත ඩයි කිරීම අවශ්‍ය නොවීම', 'බොර තෙල් පොලිමර් වලින් සෑදී තිබීම'],
+        correct: 1,
+        explanation: 'ස්වභාවික Yarn වල කෙටි කෙඳි සහිත වීම, ඒකාකාරී කෙඳි නොතිබීම, Yarn පුරා වට ඒකාකාරී නොවීම, රළු බව සහ ශක්තිමත් බවින් අඩු වීම දැකිය හැක.'
+      },
+      {
+        id: 7,
+        section: 'yarn',
+        question: 'කෘතීම Yarn (Synthetic Yarn) නිෂ්පාදනය කරනු ලබන්නේ කුමන අමුද්‍රව්‍යයකින්ද?',
+        options: ['පට පණු කෝෂ වලින්', 'බොර තෙල් නිස්සාරණයේදී ලබා ගන්නා පොලිමර් වලින්', 'උණ කෙඳි සහ හණ කෙඳි වලින්', 'යැක් ගවයාගේ ලොම් වලින්'],
+        correct: 1,
+        explanation: 'කෘතීම Yarn නිෂ්පාදනය කරනු ලබන්නේ බොර තෙල් නිස්සාරණයේදී ලබා ගන්නා පොලිමර් නම් අමුද්‍රව්‍යයෙනි.'
+      },
+      {
+        id: 8,
+        section: 'yarn',
+        question: 'මුල සිට අග දක්වා සිහින් ඒකාකාරී කෙඳි රාශියකින් සැදුම් ලත් Yarn වර්ගය කුමක්ද?',
+        options: ['Spandex Yarn', 'Filament Yarn', 'Wool Yarn', 'Linen Yarn'],
+        correct: 1,
+        explanation: 'මුල සිට අග දක්වා සිහින් ඒකාකාරී කෙඳි රාශියකින් සැදුම් ලත් Yarn ෆිලමන්ට් (Filament) Yarn නම් වේ.'
+      },
+      {
+        id: 9,
+        section: 'yarn',
+        question: 'Denier යනු කුමක්ද?',
+        options: ['මීටර් 1000ක බර ග්‍රෑම් වලින්', 'මීටර් 10000ක බර ග්‍රෑම් වලින්', 'මීටර් 9000ක බර ග්‍රෑම් වලින්', 'රාත්තලකට යාර 840 කැරලි ගණන'],
+        correct: 2,
+        explanation: 'කෘතීම Yarn මනින ඒකකයක් වන Denier යනු මීටර් 9000ක බර ග්‍රෑම් වලිනි.'
+      },
+      {
+        id: 10,
+        section: 'yarn',
+        question: 'Desi Tex සහ Tex මිනුම් ක්‍රම වලට අනුව දිග පිළිවෙලින් කුමක්ද?',
+        options: ['Desi Tex — මීටර් 10000 / Tex — මීටර් 1000', 'Desi Tex — මීටර් 1000 / Tex — මීටර් 9000', 'Desi Tex — මීටර් 9000 / Tex — මීටර් 10000', 'Desi Tex — මීටර් 840 / Tex — මීටර් 1000'],
+        correct: 0,
+        explanation: 'Desi Tex යනු මීටර් 10000ක බර ග්‍රෑම් වලින් වන අතර Tex යනු මීටර් 1000ක බර ග්‍රෑම් වලිනි.'
+      },
+      {
+        id: 11,
+        section: 'yarn',
+        question: '44/34/1 යන සඳහනේ 44, 34 සහ 1 යන ඉලක්කම් පිළිවෙලින් නිරූපණය කරන්නේ කුමක්ද?',
+        options: ['පොටවල් ගණන, Count, කෙඳි ගණන', 'Count, කෙඳි ගණන, පොටවල් ගණන', 'Lot අංකය, Twist, Tension', 'Diameter, Gauge, Feeder'],
+        correct: 1,
+        explanation: '44/34/1 සඳහනේ 44 යනු Count, 34 යනු කෙඳි ගණන සහ 1 යනු පොටවල් ගණන වේ.'
+      },
+      {
+        id: 12,
+        section: 'yarn',
+        question: 'SCY005(285/44/13) යන්නෙහි SCY සහ 285 යන්නෙන් අදහස් වන්නේ කුමක්ද?',
+        options: ['Single Covered Yarn සහ Spandex Yarn Count (285)', 'Double Covered Yarn සහ Filament Yarn Count (285)', 'Soft Covered Yarn සහ කෙඳි ගණන (285)', 'Step Covered Yarn සහ Lot අංකය (285)'],
+        correct: 0,
+        explanation: 'SCY යනු Single Covered Yarn වන අතර 285 යනු Spandex Yarn Count, 44 Filament Yarn Count සහ 34 Filament Yarn කෙඳි ගණන වේ.'
+      },
+      {
+        id: 13,
+        section: 'yarn',
+        question: 'එකම Yarn වර්ගයක් එකම Lot එකකින් භාවිතා කිරීම අනිවාර්ය වන්නේ ඇයි?',
+        options: ['යන්ත්‍රයේ වේගය වැඩි කිරීමට', 'බාරි (Barre), වයිට් ලයින්, මෙෂමන්ට් අවුල් වැනි දෝෂ ඇති වීම වැළැක්වීමට', 'Needle කැඩීම ස්වයංක්‍රියව නැවැත්වීමට', 'Pattern Drum ගණන අඩු කිරීමට'],
+        correct: 1,
+        explanation: 'Lot කිහිපයක Yarn එකතු වීමෙන් ගාමන්ට් එකේ බාරි (Barre), වයිට් ලයින්, මෙෂමන්ට් අවුල් වැනි දෝෂ ඇති විය හැකි බැවින් එකම Lot එකකින් භාවිතය අනිවාර්ය වේ.'
+      },
+      {
+        id: 14,
+        section: 'yarn',
+        question: 'Yarn භාවිතයට ගැනීමට පෙර අවම වශයෙන් කොපමණ කාලයක් Condition වීම අනිවාර්ය වේද?',
+        options: ['පැය 12ක්', 'පැය 24ක්', 'පැය 48ක්', 'පැය 72ක්'],
+        correct: 2,
+        explanation: 'Yarn එකක් සිසිල් ඒකාකාරී පරිසරයක තබා ඉහිල් වීමට සැලැස්වීමේදී භාවිතයට පෙර අවම වශයෙන් පැය 48ක් වත් Condition වීම අනිවාර්ය වේ.'
+      },
+      {
+        id: 15,
+        section: 'yarn',
+        question: '"S" Twist සහිත Yarn පරීක්ෂා කිරීමේදී එය ලිහිල් වන්නේ කුමන දිශාවටද?',
+        options: ['දක්ෂිණාවර්තව (ඔරලෝසු කටු කැරකෙන දිශාවට)', 'වාමාවර්තව (ඔරලෝසු කටු කැරකෙන දිශාවට විරුද්ධව)', 'ඉහළ සිට පහළට', 'පහළ සිට ඉහළට'],
+        correct: 1,
+        explanation: 'S Twist yarn නිෂ්පාදනයේදී දක්ෂිණාවර්තව අඹරා ඇති අතර පරීක්ෂා කිරීමේදී වාමාවර්තව (ඔරලෝසු කටු දිශාවට විරුද්ධව) ලිහිල් වේ.'
+      },
+      {
+        id: 16,
+        section: 'yarn',
+        question: 'N6 සහ N66 යන Nylon Yarn වර්ග දෙක අතර වෙනස කුමක්ද?',
+        options: [
+          'N6 අඩු උෂ්ණත්වයකදී ඩයි උරා ගන්නා අතර ඩයි කල් පැවැත්ම අඩුය; N66 ඉහළ උෂ්ණත්වයකදී ඩයි අවශෝෂණය කරන අතර කල් පැවැත්ම වැඩිය',
+          'N6 ඉහළ උෂ්ණත්වයකදී පමණක් ඩයි වේ; N66 අඩු උෂ්ණත්වයකදී කල් පැවැත්ම අඩුය',
+          'N6 යනු ප්ලාස්ටික් යාන් වන අතර N66 යනු රිදී ආලේපිත යාන් වේ',
+          'ඒවා අතර කිසිදු වෙනසක් නොමැත'
+        ],
+        correct: 0,
+        explanation: 'N6 අඩු උෂ්ණත්වයකදී තදින් ඩයි උරා ගත්තද කල් පැවැත්ම අඩුය. N66 ඉහළ උෂ්ණත්වයකදී ඩයි අවශෝෂණය කරන අතර ඩයි කල් පැවැත්ම වැඩිය.'
+      },
+      {
+        id: 17,
+        section: 'yarn',
+        question: 'නිෂ්පාදනයේදීම පොලිමර් වලට වර්ණ එකතු කර සාදන, නැවත ඩයි කිරීම අවශ්‍ය නොවන Yarn වර්ගය කුමක්ද?',
+        options: ['Arafelle Yarn', 'Dope Dye Yarn', 'Lurex Yarn', 'TG Yarn'],
+        correct: 1,
+        explanation: 'Dope Dye Yarn නිෂ්පාදනයේදීම පොලිමර් වලට වර්ණ එකතු කර සාදන බැවින් නැවත ඩයි කිරීම අවශ්‍ය නොවේ.'
+      },
+      {
+        id: 18,
+        section: 'yarn',
+        question: 'Spandex භාවිතයකින් තොරව Filament දෙකක් එක මත එක ඔතා සාදන SC170 කුමන වර්ගයට අයත්ද?',
+        options: ['Without Spandex Double Covered Yarn', 'Without Spandex Air Covered Yarn', 'Without Spandex Single Covered Yarn', 'Cat Polyester Yarn'],
+        correct: 2,
+        explanation: 'SC170 යනු Spandex රහිතව Filament දෙකක් එක මත එක ඔතා සාදන Without Spandex Single Covered Yarn වේ (DC161 Double Covered සහ AJ262 Air Covered වේ).'
+      },
+      {
+        id: 19,
+        section: 'yarn',
+        question: 'පොලියෙස්ටර් වෙනුවට ප්ලාස්ටික් භාවිත කර නිෂ්පාදනය කර ඇති Yarn වර්ගය කුමක්ද?',
+        options: ['TG Yarn', 'Breeze Yarn', 'Heat Yarn', 'Recycle Polyester Yarn'],
+        correct: 0,
+        explanation: 'TG Yarn යනු පොලියෙස්ටර් Yarn වෙනුවට ප්ලාස්ටික් භාවිත කර නිෂ්පාදනය කර ඇති Yarn වර්ගයයි.'
+      },
+      {
+        id: 20,
+        section: 'yarn',
+        question: '30/7 Nylon වලින් රෙද්දක් නිර්මාණය කර රිදී ආලේප කර නැවත ලිහා ගන්නා (KDK ලෙසද හඳුන්වන) Yarn වර්ගය කුමක්ද?',
+        options: ['Lurex Yarn', 'X static Yarn', 'Colourwise Yarn', 'Reguler Polyester Yarn'],
+        correct: 1,
+        explanation: 'X static Yarn යනු රිදී ආලේපිත Yarn එකකි; 30/7 Nylon රෙද්දකට රිදී ආලේප කර නැවත ලිහා ගන්නා බැවින් KDK yarn ලෙසද හඳුන්වයි.'
+      },
+      {
+        id: 21,
+        section: 'yarn',
+        question: 'දීප්තිය අනුව Yarn වර්ග කිරීමේදී MT, FD, SD සහ BR යන්නෙන් පිළිවෙලින් අදහස් වන්නේ කුමක්ද?',
+        options: ['Matt, Full Dul, Semi Dul, Bright', 'Medium, Fine, Soft, Bold', 'Matt, Flat, Straight, Bright', 'Mini, Full, Single, Bright'],
+        correct: 0,
+        explanation: 'දීප්තිය අනුව: Matt Yarn (MT - තද අඳුරු), Full Dul (FD), Semi Dul (SD - අර්ධ අඳුරු), Bright (BR - දීප්තිමත්).'
+      },
+      {
+        id: 22,
+        section: 'yarn',
+        question: 'හැඩය අනුව Yarn වර්ග කිරීමේදී සිදුරක් සහිත ෆිලමන්ට් ඇති වර්ගය කුමක්ද?',
+        options: ['Triangle Yarn', 'Flat Yarn', 'Holow Yarn', 'Round Yarn'],
+        correct: 2,
+        explanation: 'හැඩය අනුව Round (රවුම්), Triangle (ත්‍රිකෝණ), Flat (පැතලි) සහ Holow (සිදුරක් සහිත ෆිලමන්ට්) යන වර්ග ඇත.'
+      },
+      {
+        id: 23,
+        section: 'yarn',
+        question: 'Yarn Consumption නිවැරදිව ගැනීම වැදගත් වන්නේ ඇයි?',
+        options: ['ගාමන්ට් එකේ මිල තීරණය කිරීමට සහ ප්‍රඩක්ෂන් එකට Yarn ඕඩර් කිරීමට', 'Door Panel ඉවත් කිරීමේ වේගය මැනීමට', 'Needle ගණන 96න් වැඩි කිරීමට', '5S පරීක්ෂා කිරීමට'],
+        correct: 0,
+        explanation: 'එක් ගාමන්ට් එකක් Knit කිරීමට වැය වන Yarn ප්‍රමාණය (S, Z වෙන වෙනම) කිරා මැන ගැනීම ගාමන්ට් එකේ මිල තීරණය කිරීමට සහ ප්‍රඩක්ෂන් එකට Yarn ඕඩර් කිරීමට වැදගත් වේ.'
+      },
+      {
+        id: 24,
+        section: 'yarn',
+        question: 'Yarn Feeding Chart එකට අනුව 5වන Feeder එකෙහි Feed කරන්නේ කුමන Yarn එකද?',
+        options: ['Module Yarn', 'Welting Yarn', 'Shift Yarn', 'Lurex Yarn'],
+        correct: 1,
+        explanation: 'Yarn Feeding පියවර අනුව 5වන Feeder එකෙහි Welting Yarn එක Knitting Sheet එකට අනුව Feed කළ යුතුය.'
+      },
+      {
+        id: 25,
+        section: 'yarn',
+        question: 'Shift Yarn සහ Module Yarn පිළිවෙලින් Feed කරන්නේ කුමන Feeder සහ Finger වලටද?',
+        options: [
+          'Shift Yarn — 4වන Feeder / 3වන Finger; Module Yarn — 8වන Feeder / 3වන Finger',
+          'Shift Yarn — 8වන Feeder / 1වන Finger; Module Yarn — 4වන Feeder / 1වන Finger',
+          'Shift Yarn — 2වන Feeder / 3වන Finger; Module Yarn — 6වන Feeder / 3වන Finger',
+          'Shift Yarn — 1වන Feeder / 5වන Finger; Module Yarn — 5වන Feeder / 5වන Finger'
+        ],
+        correct: 0,
+        explanation: 'Shift Yarn 4වන Feeder එකෙහි 3වන Finger එකටත්, Module Yarn 8වන Feeder එකෙහි 3වන Finger එකටත් Feed කරයි.'
+      },
+
+      // ================= 2. MACHINE KNOWLEDGE & PARTS (26 - 50) =================
+      {
+        id: 26,
+        section: 'machine',
+        question: 'අත් පොතේ සඳහන් ගෙතුම් යන්ත්‍ර වල නිෂ්පාදකයා, වර්ගය සහ නිෂ්පාදිත රට පිළිවෙලින් කුමක්ද?',
+        options: ['SANTONI, SM8, ඉතාලිය', 'Groz Beckert, Top2V, ජර්මනිය', 'Kern Liebers, TR, ස්පාඤ්ඤය', 'SANTONI, TR, චීනය'],
+        correct: 0,
+        explanation: 'අත් පොතේ සඳහන් යන්ත්‍ර වල නිෂ්පාදකයා SANTONI, වර්ගය SM8 සහ නිෂ්පාදිත රට ඉතාලිය වේ.'
+      },
+      {
+        id: 27,
+        section: 'machine',
+        question: 'Top2S යන්ත්‍රය Top2 යන්ත්‍රයෙන් වෙනස් වන්නේ කුමන ලක්ෂණය නිසාද?',
+        options: ['1, 3, 5, 7 යන Yarn Feeder වල Mobile Step Motor සවි කර තිබීම', 'Loop Transfer මගින් සිදුරු සහිත ගාමන්ට් සෑදීම', 'FDU උපකරණයක් අවශ්‍ය වීම', 'Needle ගණන 960ට වඩා අඩු වීම'],
+        correct: 0,
+        explanation: 'Top2S යන්ත්‍රයේ ඇති වෙනස වන්නේ 1, 3, 5, 7 යන Yarn Feeder වල Mobile Step Motor සවි කර තිබීමයි.'
+      },
+      {
+        id: 28,
+        section: 'machine',
+        question: 'ශක්තිමත් සිදුරු (හෝල්) සහිත ගාමන්ට් නිර්මාණය කිරීම සඳහා Loop Transfer හැකියාව ඇති මාදිලිය කුමක්ද?',
+        options: ['Top2S', 'Top2HY', 'TR', 'Top1V'],
+        correct: 2,
+        explanation: 'TR මාදිලියට Loop Transfer කිරීමේ හැකියාව ඇති අතර එමගින් ශක්තිමත් සිදුරු (හෝල්) සහිත ගාමන්ට් නිර්මාණය කළ හැක.'
+      },
+      {
+        id: 29,
+        section: 'machine',
+        question: 'Top2 මාදිලියේ 11" Diameter යන්ත්‍රයක Needle ගණන 960ක් නම්, 13" Diameter යන්ත්‍රයක Needle ගණන කීයද?',
+        options: ['1056', '1152', '1248', '1344'],
+        correct: 1,
+        explanation: '11" Diameter යන්ත්‍රයක Needle 960ක් ඇති අතර වැඩි වන සෑම Diameter අඟලකටම Needle 96 බැගින් එකතු වේ: 12" = 1056, 13" = 1152, 14" = 1248.'
+      },
+      {
+        id: 30,
+        section: 'machine',
+        question: 'Needle එකක ප්‍රධාන කොටස් 3 මොනවාද?',
+        options: ['Hook, Butt, Sinkers', 'Hook, Latch, Butt', 'Latch, Selector, Cam', 'Hook, Drum, Finger'],
+        correct: 1,
+        explanation: 'Needle එකක ප්‍රධාන කොටස් 3 වන්නේ Hook, Latch සහ Butt ය.'
+      },
+      {
+        id: 31,
+        section: 'machine',
+        question: 'Groz Beckert වල Long Butt සහ Short Butt හඳුන්වන නම් පිළිවෙලින් කුමක්ද?',
+        options: ['G09 සහ G05', 'G05 (Samsung 308) සහ G09 (Samsung 304)', 'G05 (Samsung 304) සහ G09 (Samsung 308)', 'G01 සහ G02'],
+        correct: 1,
+        explanation: 'Groz Beckert හි Long Butt — G05 (Samsung 308) ලෙසත් Short Butt — G09 (Samsung 304) ලෙසත් හැඳින්වේ.'
+      },
+      {
+        id: 32,
+        section: 'machine',
+        question: 'Sinker වල නිෂ්පාදකයා සහ නිෂ්පාදිත රට කුමක්ද?',
+        options: ['Groz Beckert — ඉතාලිය', 'Kern Liebers — Spain', 'SANTONI — Spain', 'Kern Liebers — ඉතාලිය'],
+        correct: 1,
+        explanation: 'Sinker නිෂ්පාදකයා Kern Liebers වන අතර නිෂ්පාදිත රට Spain වේ. එහි Hook සහ Butt යන ප්‍රධාන කොටස් දෙක ඇත.'
+      },
+      {
+        id: 33,
+        section: 'machine',
+        question: 'Single Jersey ගෙතුම් යන්ත්‍ර සඳහා Sinker භාවිතා කිරීමේ අවශ්‍යතා දෙක මොනවාද?',
+        options: [
+          'ඉඳිකටුවෙන් වෙන්ව තොණ්ඩු සෑදීමට සහ ඉඳිකටුව ඉහළට එසවෙන විට පැරණි තොණ්ඩුව රඳවා තබා ගැනීමට',
+          'Yarn කපා ඉවත් කිරීමට සහ Air පහරක් එල්ල කිරීමට',
+          'Pattern Drum කරකැවීමට සහ Tension මැනීමට',
+          'Welt එක කපා ඉවත් කිරීමට'
+        ],
+        correct: 0,
+        explanation: 'Single Jersey ගෙතුම් යන්ත්‍ර සඳහා Sinker භාවිතය: (1) ඉඳිකටුවෙන් වෙන්ව තොණ්ඩු සෑදීමට සහ (2) ඉඳිකටුව ඉහළට එසවෙන අවස්ථාවේ පැරණි තොණ්ඩුව රඳවා තබා ගැනීමට.'
+      },
+      {
+        id: 34,
+        section: 'machine',
+        question: 'ගාමන්ට් එකේ Welt එක නිර්මාණය කර ගැනීමට භාවිතා කරන, Dial එකේ ඇතුළට සවි කර ඇති කොටස කුමක්ද?',
+        options: ['Sinker', 'Dial Bit', 'Intermediate Jack', 'Yarn Trapper'],
+        correct: 1,
+        explanation: 'Dial Bit යන්ත්‍රයේ Dial එකේ ඇතුළට සවි කර ඇති අතර Welt නිර්මාණයට පමණක් පිටතට ගනු ලැබේ. එහි Hook සහ Butt ඇත.'
+      },
+      {
+        id: 35,
+        section: 'machine',
+        question: 'Needle සහ Selector අතර පිහිටා ඇති, Feeder එකක පළමු Needle කන්ද නිර්මාණය කරන කොටස කුමක්ද?',
+        options: ['Intermedia Jack', 'Latch Opener', 'Cutter', 'KTF'],
+        correct: 0,
+        explanation: 'Intermedia Jack පිටතට නොපෙනෙන අතර Needle සහ Selector අතර පිහිටා ඇති අතර එක් Feeder එකක පළමු Needle කන්ද නිර්මාණය කරයි.'
+      },
+      {
+        id: 36,
+        section: 'machine',
+        question: 'Selector Jack පිළිබඳ නිවැරදි ප්‍රකාශය කුමක්ද?',
+        options: ['උස 8කින් යුත් Selector Jack 8ක් ඇත', 'උස 16කින් යුත් Pattern Butt සහිත Selector Jack 16ක් ඇත', 'එය Yarn Tension සකසයි', 'එය Dial එකේ පිටතට සවි කර ඇත'],
+        correct: 1,
+        explanation: 'මෝස්තර නිර්මාණයේදී Needle තේරීම සඳහා උස 16කින් යුත් Pattern Butt සහිත Selector Jack 16ක් ඇත.'
+      },
+      {
+        id: 37,
+        section: 'machine',
+        question: 'Yarn Feeder Unit එකක Yarn Fingers ගණිනු ලබන්නේ කුමන දිශාවටද?',
+        options: ['වම් පස සිට දකුණු පසට', 'දකුණු පස සිට වම් පසට', 'පහළ සිට ඉහළට', 'ඉහළ සිට පහළට'],
+        correct: 1,
+        explanation: 'Yarn Feeder Unit එකක Yarn Fingers ගණිනු ලබන්නේ දකුණු පස සිට වම් පසට වේ.'
+      },
+      {
+        id: 38,
+        section: 'machine',
+        question: '1, 2, 3 Fingers සහ 4, 5, 6 Fingers හරහා ගමන් කරන Yarn පිළිවෙලින් Knitt වන්නේ කෙසේද?',
+        options: [
+          '1, 2, 3 පිට පැත්තෙන්; 4, 5, 6 ඇතුළු පැත්තෙන්',
+          '1, 2, 3 ඇතුළු පැත්තෙන් (Ceramic / Lycra); 4, 5, 6 පිට පැත්තෙන් (Metallic / Tuck tail)',
+          'දෙකම සෑමවිටම පිට පැත්තෙන්',
+          'දෙකම Logo සඳහා පමණි'
+        ],
+        correct: 1,
+        explanation: '1, 2, 3 Ceramic Fingers (Lycra) හරහා යන Yarn Garment එකේ ඇතුළු පැත්තෙන්ද, 4, 5, 6 Metallic Fingers (Tuck tail) හරහා යන Yarn පිට පැත්තෙන්ද Knitt වේ.'
+      },
+      {
+        id: 39,
+        section: 'machine',
+        question: '7 සහ 8 Fingers හඳුන්වන්නේ කුමන නමකින්ද, ඒවා භාවිතා කරන්නේ කුමන අවස්ථාවලද?',
+        options: [
+          'Colour Yarn Fingers — Logo වැනි Colour Yarn භාවිත කරන විශේෂ මෝස්තර සඳහා පමණි',
+          'Rubber Fingers — සෑම Style එකකම Band සඳහා',
+          'Welt Fingers — Welt කැපීම සඳහා',
+          'Cleaning Fingers — දූවිලි ඉවත් කිරීමට'
+        ],
+        correct: 0,
+        explanation: '7 සහ 8 Fingers Colour Yarn Fingers වන අතර Logo වැනි Colour Yarn භාවිත කර නිර්මාණය කරන විශේෂ මෝස්තර Styles සඳහා පමණක් භාවිතා කරයි.'
+      },
+      {
+        id: 40,
+        section: 'machine',
+        question: 'යන්ත්‍රයක KTF 10ක් ඇත. එහි බෙදීම කුමක්ද?',
+        options: [
+          '5ක් Lycra සඳහා, 5ක් Rubber සඳහා',
+          '8ක් Lycra Yarn සඳහා; 2 සහ 6 Feeders වල Lycra KTF වලට වමෙන් Rubber සඳහා KTF 2ක් ඇත',
+          '10ම Filament සඳහා',
+          '6ක් Lycra සඳහා, 4ක් Colour Yarn සඳහා'
+        ],
+        correct: 1,
+        explanation: 'යන්ත්‍රයක KTF 10ක් ඇත: 8ක් Lycra Yarn සඳහා වන අතර 2 සහ 6 Feeders වල Lycra KTF එකට වම් පසින් Band එකක් ඇති Style වල Rubber Yarn සඳහා KTF 2ක් ඇත.'
+      },
+      {
+        id: 41,
+        section: 'machine',
+        question: 'LGL (ROJ) හි ප්‍රධාන කාර්යයන් දෙක මොනවාද?',
+        options: [
+          'ඒකාකාරී ස්ථාවර Tension එකකින් Yarn නිදහස් කිරීම සහ යන්ත්‍රය එක් වටයක් කරකැවීමට නිදහස් කෙරෙන Yarn Length එක ගණනය කිරීම',
+          'Needle කැඩීම හඳුනා ගැනීම සහ Yarn කපා ඉවත් කිරීම',
+          'Latch විවෘත කිරීම සහ Dial පහළට දැමීම',
+          'Error Message මැකීම සහ Speed අඩු කිරීම'
+        ],
+        correct: 0,
+        explanation: 'LGL (ROJ) Bobbin සිට Load cell/බඳට Yarn ඔතා ස්ථාවර Tension එකකින් Yarn නිදහස් කරන අතර එක් වටයකට නිදහස් කෙරෙන Yarn Length එක කියවා ගණනය කරයි.'
+      },
+      {
+        id: 42,
+        section: 'machine',
+        question: 'Latch Opener සහ Latch Stop ස්ථානගත කර ඇති තැන් නිවැරදිව දැක්වෙන්නේ කුමන විකල්පයේද?',
+        options: [
+          'Latch Opener — Latch සහ Needle Hook අතර; Latch Stop — Latch Opener නැම්ම කෙළින් පහළට',
+          'Latch Opener — Dial එකේ; Latch Stop — KTF මත',
+          'Latch Opener — 8වන Feeder හි; Latch Stop — 1වන Feeder හි',
+          'දෙකම Sinker Cup එකේ පහළ'
+        ],
+        correct: 0,
+        explanation: 'Latch Opener වැසුණු Latch විවෘත කිරීමට Latch සහ Needle Hook අතර තබා ඇති අතර, Latch Stop එහි නැම්ම කෙළින් පහළට තබා Latch විවෘත කරන Needle පැමිණි විට Machine එක නවත්වයි.'
+      },
+      {
+        id: 43,
+        section: 'machine',
+        question: 'Broken Needle Stop කීයක් ඇති අතර ඒවා සවි කර ඇත්තේ කුමන Feeders වලද?',
+        options: ['4ක් — 2, 4, 6, 8 Feeders වල', '2ක් — 2 සහ 6 Feeders වල', '1ක් — 5වන Feeder හි', '8ක් — සියලුම Feeders වල'],
+        correct: 1,
+        explanation: 'Machine එකක Broken Needle Stop 2ක් 2 සහ 6 Feeders වල සවි කර ඇත. Butt කැඩුණු Needle හඳුනාගෙන Error Message දී Machine එක ක්‍රියාවිරහිත කරයි.'
+      },
+      {
+        id: 44,
+        section: 'machine',
+        question: 'Cutters 4ක් සවි කර ඇත්තේ කුමන Feeders වලද සහ Saw එක සවි කර ඇත්තේ කොහිද?',
+        options: [
+          '1, 3, 5, 7 Feeders වල; Saw එක KTF හි',
+          '2, 4, 6, 8 Feeders වල; Saw එක Dial එකේ (Cutters ස්පර්ශ වන ලෙස)',
+          '4 සහ 5 Feeders වල; Saw එක Sinker Cup හි',
+          '3 සහ 7 Feeders වල; Saw එක Pattern Drum හි'
+        ],
+        correct: 1,
+        explanation: 'Cutters 4ක් 2, 4, 6, 8 Feeders වල ඇති අතර Saw එක Dial එකේ Cutters ස්පර්ශ වන ලෙස සවි කර ඇත. Garment Knitt වී අවසානයේ Yarn කපා ඉවත් කරයි.'
+      },
+      {
+        id: 45,
+        section: 'machine',
+        question: 'Pattern Drum පිළිබඳ නිවැරදි සංඛ්‍යාත්මක තොරතුර කුමක්ද?',
+        options: [
+          'Pattern Drum 8ක් ඇති අතර එක් එකක Pin 8 බැගින් ඇත',
+          'එක් Feeder එකකට Pattern Drum 2 බැගින් Pattern Drum 16ක් ඇති අතර එක් එකක Pattern Pin 16 බැගින් ඇත',
+          'Pattern Drum 16ක් ඇති අතර Pin ගණන 10කි',
+          'Pattern Drum 4ක් ඇති අතර Pin ගණන 16කි'
+        ],
+        correct: 1,
+        explanation: 'එක් Feeder එකකට Pattern Drum 2 බැගින් Pattern Drum 16ක් ඇති අතර එක් Pattern Drum එකක Pattern Pin 16 බැගින් ඇත.'
+      },
+      {
+        id: 46,
+        section: 'machine',
+        question: '110 Air Blower සහ 112 Air Blower වල කාර්යයන් පිළිවෙලින් කුමක්ද?',
+        options: [
+          '110 — Garment එක Machine එක තුළට තල්ලු කිරීමට Air පහරක්; 112 — Welt සෑදෙන විට වැසුණු Latch විවෘත කිරීමට',
+          '110 — Latch විවෘත කිරීමට; 112 — Garment එක පිටතට තල්ලු කිරීමට',
+          'දෙකම Needle කැඩීම නැවැත්වීමට',
+          'දෙකම Yarn Tension වැඩි කිරීමට'
+        ],
+        correct: 0,
+        explanation: '110 Air Blower (4 සහ 5 Feeders මැද Sinker Cup හි) Garment ඇතුළට තල්ලු කරයි; 112 Air Blower (4වන Feeder Cutter සමඟ, 5වන Feeder පළමු Needle දෙසට) Welt සෑදෙන විට වැසුණු Latch විවෘත කරයි.'
+      },
+      {
+        id: 47,
+        section: 'machine',
+        question: 'යන්ත්‍රය පිරිසිදු කිරීමේ ආරම්භක පියවරයන් තුන නිවැරදි පිළිවෙලින් දැක්වෙන්නේ කුමක්ද?',
+        options: [
+          'Dial ඔසවා ගැනීම, Door Panel ඉවත් කිරීම, Needle Down දැමීම',
+          'යන්ත්‍රය 0 කර නවතා ගැනීම, Needle Down දැමීම, Dial එක ඔසවා ගැනීම',
+          'Air Gun ඇල්ලීම, ROJ පිසදැමීම, යන්ත්‍රය 0 කිරීම',
+          'Needle Down දැමීම, යන්ත්‍රය Run කිරීම, Oil පිසදැමීම'
+        ],
+        correct: 1,
+        explanation: 'යන්ත්‍රය පිරිසිදු කිරීමේ පියවර අතුරින් මුලින්ම යන්ත්‍රය 0 කර නවතා, Needle Down දමා, Dial එක ඔසවා ගත යුතුය.'
+      },
+      {
+        id: 48,
+        section: 'machine',
+        question: 'Top2 Machine Cam Path රූපයේ (Feed 4) "E", "F" සහ "N" අකුරු පිළිවෙලින් නිරූපණය කරන්නේ කුමක්ද?',
+        options: ['Tuck Cam, Clearing Cam, Stich Cam', 'Stich Cam, Tuck Cam, Clearing Cam', 'Selector Jack, Intermedia Jack, Needle', 'Pattern Drum 1, Pattern Drum 2, Sinker Cap'],
+        correct: 0,
+        explanation: 'Cam Path රූපයට අනුව: E = Tuck Cam, F = Clearing Cam, N = Stich Cam (H = Needle Lowering Cam, G = Intermediate Cam).'
+      },
+      {
+        id: 49,
+        section: 'machine',
+        question: 'Top2 Machine Cam Path රූපයේ "O" සහ "P" අකුරු පිළිවෙලින් නිරූපණය කරන්නේ කුමක්ද?',
+        options: ['Intermedia Jack සහ Selector Jack', 'Selector Jack සහ Intermedia Jack', 'Needle Lowering Cam සහ Tuck Cam', 'Color Finger (7,8) සහ Back Yarn Finger (1,2,3)'],
+        correct: 1,
+        explanation: 'Cam Path රූපයට අනුව: O = Selector Jack, P = Intermedia Jack, A = Needle, B = Sinker Cap.'
+      },
+      {
+        id: 50,
+        section: 'machine',
+        question: 'Yarn Trappers 10ක් ඇති අතර Spandex Yarn භාවිත කර Fabric Knitt කරන Style වලදී ඒවා භාවිත කරන්නේ ඇයි?',
+        options: ['Yarn කැඩී යාම වැළැක්වීමට', 'Garment එකේ දිග මැනීමට', 'Pattern Pin මාරු කිරීමට', 'Welt එක කැපීමට'],
+        correct: 0,
+        explanation: 'Trappers 10 (8 Lycra + 2 Rubber on feeders 2 & 6) Spandex Yarn භාවිත කර Fabric Knitt කරන Style වලදී Yarn කැඩීම වැළැක්වීමට භාවිත කරයි.'
+      },
+
+      // ================= 3. KNITTING KNOWLEDGE & STYLE PROCESS (51 - 75) =================
+      {
+        id: 51,
+        section: 'knitting',
+        question: 'Knit අවස්ථාවේදී සිදුවන්නේ කුමක්ද?',
+        options: [
+          'ඉඳිකටුව ඉහළට එසවීමක් හෝ අලුත් තොණ්ඩුවක් ලබා ගැනීමක් සිදු නොවේ',
+          'ඉඳිකටුව සම්පූර්ණයෙන් ඉහළට එසවී පැරණි තොණ්ඩුව Latch එකෙන් පහළට ගොස්, අලුත් තොණ්ඩුවක් ගෙන පහළට යන විට පැරණි තොණ්ඩුව Latch වසාගෙන ඉවත් වේ',
+          'පැරණි තොණ්ඩුව ඉවත් නොවී අලුත් තොණ්ඩුව සමඟ Hook එක මත රැඳේ',
+          'Yarn දෙකක් එකවර Tuck වේ'
+        ],
+        correct: 1,
+        explanation: 'Knit අවස්ථාවේදී ඉඳිකටුව සම්පූර්ණයෙන් ඉහළට එසවී පැරණි තොණ්ඩුව Latch පහළට ගෙන, අලුත් තොණ්ඩුව ගෙන පහළට යන විට පැරණි තොණ්ඩුව Latch වසාගෙන ඉවත් වේ.'
+      },
+      {
+        id: 52,
+        section: 'knitting',
+        question: 'Tuck අවස්ථාවේදී Hook එක මත තොණ්ඩු වල තත්ත්වය කුමක්ද?',
+        options: [
+          'පැරණි තොණ්ඩුව ඉවත් වී අලුත් තොණ්ඩුව පමණක් රැඳේ',
+          'කලින් ලබා ගත් තොණ්ඩුව සහ අලුතින් ලබා ගත් තොණ්ඩුව යන තොණ්ඩු දෙකම Hook එක මත රැඳේ',
+          'Hook එක මත කිසිදු තොණ්ඩුවක් නොරැඳේ',
+          'තොණ්ඩු 4ක් එකවර රැඳේ'
+        ],
+        correct: 1,
+        explanation: 'Tuck අවස්ථාවේදී පැරණි තොණ්ඩුව Latch දක්වා පහළට ගියද ඉවතට නොපැනවෙන බැවින් පැරණි සහ අලුත් තොණ්ඩු දෙකම Hook එක මත රැඳේ.'
+      },
+      {
+        id: 53,
+        section: 'knitting',
+        question: 'Miss අවස්ථාවේදී සිදුවන්නේ කුමක්ද?',
+        options: [
+          'ඉඳිකටුව ඉහළට එසවීමක්, අලුතින් තොණ්ඩුවක් ලබා ගැනීමක් හෝ කලින් පැවති තොණ්ඩුව ඉවතට පැන්නවීමක් සිදු නොවේ',
+          'පැරණි තොණ්ඩුව සම්පූර්ණයෙන් ඉවත් වේ',
+          'Needle එක කැඩී යයි',
+          'Dial එක ඉහළට එසවේ'
+        ],
+        correct: 0,
+        explanation: 'Miss අවස්ථාවේදී ඉඳිකටුව ඉහළට එසවීමක්, අලුතින් තොණ්ඩුවක් ගැනීමක් හෝ පැරණි තොණ්ඩුව ඉවතට පැන්නවීමක් සිදු නොවේ.'
+      },
+      {
+        id: 54,
+        section: 'knitting',
+        question: 'Float අවස්ථාව පිළිබඳ නිවැරදි විස්තරය කුමක්ද?',
+        options: [
+          'එය ප්‍රධාන ගෙතුම් අවස්ථාවකි',
+          'එය Knit සහ Tuck සංකලනයක් වන අතර Yarn දෙකක් අනිවාර්ය වන අතර Main Yarn එක Tuck වන ඉඳිකටු වලට මඟ හරවා Knit කිරීම සිදු වේ',
+          'එය තනි Yarn එකකින් පමණක් සිදු වේ',
+          'එය Miss අවස්ථාවට සමාන වේ'
+        ],
+        correct: 1,
+        explanation: 'Float ප්‍රධාන ගෙතුම් අවස්ථාවක් නොවන අතර Knit සහ Tuck සංකලනයකි; Yarn 2ක් අනිවාර්ය වන අතර Main Yarn එක Tuck වන Needles වලට මඟ හරවා Knit කරයි.'
+      },
+      {
+        id: 55,
+        section: 'knitting',
+        question: 'ඉඳිකටු තේරීමේ (Needle Selection) ප්‍රධාන ක්‍රම තුන මොනවාද?',
+        options: ['Pattern Drum, Pattern Wheel, Four Cam Track Machine', 'KTF, ROJ, Cutter', 'Sinker, Dial Bit, Trapper', 'CPI, WPI, GSM'],
+        correct: 0,
+        explanation: 'ඉඳිකටු තේරීමේ ප්‍රධාන ක්‍රම තුන වන්නේ Pattern Drum, Pattern Wheel සහ Four Cam Track Machine ය.'
+      },
+      {
+        id: 56,
+        section: 'knitting',
+        question: 'Pattern Drum එකකින් Selector Pin එකකට විධානයක් ලබා දුන් විට සිදුවන්නේ කුමක්ද?',
+        options: [
+          'Selector Pin එක පිටතට එයි',
+          'Selector Pin එක ඇතුළට තල්ලු වීම මගින් එම මාර්ගය ඔස්සේ අදාළ Needle උඩට පැමිණීම වැළැක්වේ',
+          'Yarn එක කැපී යයි',
+          'Machine එක 0 වේ'
+        ],
+        correct: 1,
+        explanation: 'Pattern Drum මගින් Selector Pin එකකට විධානයක් දුන් විට එය ඇතුළට තල්ලු වී එම මාර්ගය ඔස්සේ අදාළ Needle උඩට පැමිණීම වළක්වයි.'
+      },
+      {
+        id: 57,
+        section: 'knitting',
+        question: 'CPI, WPI සහ GSM යන්නෙන් පිළිවෙලින් අදහස් වන්නේ කුමක්ද?',
+        options: [
+          'Cores per inch (හරස් අතට තොණ්ඩු පෙළ), Wals per inch (දික් අතට තොණ්ඩු පෙළ), Grams per Square Meter (1m × 1m බර ග්‍රෑම් වලින්)',
+          'Courses per inch (දික් අතට), Wales per inch (හරස් අතට), Gram per meter',
+          'Count per inch, Width per inch, Garment size meter',
+          'Cam per inch, Wheel per inch, Gauge standard meter'
+        ],
+        correct: 0,
+        explanation: 'CPI = Cores per inch (හරස් අතට තොණ්ඩු පෙළ), WPI = Wals per inch (දික් අතට/උඩ සිට පහළට තොණ්ඩු පෙළ), GSM = Grams per Square Meter (1m × 1m බර ග්‍රෑම් වලින්).'
+      },
+      {
+        id: 58,
+        section: 'knitting',
+        question: 'Yarn Tension තැබීම අනිවාර්ය වන්නේ ඇයි සහ එය මනිනු ලබන්නේ කුමන ඒකකයකින්ද?',
+        options: [
+          'Barre, Miss Yarn, Plating, Grinning වැනි Reject වැළැක්වීමට සහ Measurement ස්ථාවරව තබා ගැනීමට; ග්‍රෑම් (g) මගින් මනී',
+          'Speed වැඩි කිරීමට; RPM මගින් මනී',
+          'Yarn දිග මැනීමට; cm මගින් මනී',
+          'බර මැනීමට; kg මගින් මනී'
+        ],
+        correct: 0,
+        explanation: 'Yarn Tension ග්‍රෑම් (g) වලින් මනින අතර විවිධ Bobbins වලින් එන Yarn සම්මත ආතතියකින් ලබා දී Barre, Miss Yarn, Plating, Grinning වැළැක්වීමට සහ Measurement රැකීමට අනිවාර්ය වේ.'
+      },
+      {
+        id: 59,
+        section: 'knitting',
+        question: 'Yarn Length යනු කුමක්ද?',
+        options: [
+          'එක් Needle එකක් සඳහා වැය වන Yarn දිග',
+          'සියලුම ඉඳිකටු තොණ්ඩු සාදමින් යන්ත්‍රය එක් වටයක් කරකැවීම සඳහා එක් Feeder එකකින් ඇද ගනු ලබන Yarn කැබැල්ලේ දිග',
+          'Garment එකක මුළු උස',
+          'Yarn Bobbin එකක බර'
+        ],
+        correct: 1,
+        explanation: 'Yarn Length යනු සියලුම ඉඳිකටු තොණ්ඩු සාදමින් යන්ත්‍රය එක් වටයක් කරකැවීම සඳහා එක් Feeder එකකින් ඇද ගනු ලබන Yarn කැබැල්ලේ දිගයි.'
+      },
+      {
+        id: 60,
+        section: 'knitting',
+        question: '11" Diameter (Needle Count 960) යන්ත්‍රයක Yarn Length 300 cm නම්, Loop Length කීයද සහ එය තීරණය කරන්නේ කුමකින්ද?',
+        options: ['0.3125 cm — Stepper Motor එක මගින්', '3.2 cm — Pattern Drum මගින්', '0.5000 cm — Cutter මගින්', '960 cm — KTF මගින්'],
+        correct: 0,
+        explanation: 'Loop Length = Yarn Length / Needle Count = 300 cm / 960 = 0.3125 cm වන අතර Loop length තීරණය කරනු ලබන්නේ Stepper Motor එක මගිනි.'
+      },
+      {
+        id: 61,
+        section: 'knitting',
+        question: 'SMV යන්නෙන් අදහස් වන්නේ කුමක්ද සහ එහි ප්‍රයෝජන මොනවාද?',
+        options: [
+          'Standard Minutes Value — Garment එකක් Knit වීමට ගතවන කාලය, මිල තීරණය කිරීම සහ Production Plan කිරීම',
+          'Single Machine Value — යන්ත්‍රයේ මිල',
+          'Standard Measurement Value — Cetme මිනුම',
+          'Shift Management Value — Shift කාලය'
+        ],
+        correct: 0,
+        explanation: 'SMV (Standard Minutes Value) යනු Garment එකක් Knit වීමට ගතවන කාලය වන අතර එය මිල තීරණය කිරීමට සහ Production Plan කිරීමට යොදා ගනී.'
+      },
+      {
+        id: 62,
+        section: 'knitting',
+        question: 'Style එකක අවධි (Stages) අතරින් "PP (Pre-Production)" යනු කුමක්ද?',
+        options: [
+          'Style එක සංකල්පයක් ලෙස ගොඩනැගීම',
+          'ප්‍රමිතිය පිළිබඳව සහතික වන Sample Submission එක',
+          'Basic size තෝරා Trail සහ Submission Knit කිරීම',
+          'Bulk සඳහා Lot අංක තහවුරු කිරීම'
+        ],
+        correct: 1,
+        explanation: 'Style අවධි වන්නේ: 1. Concept, 2. Proto, 3. Size Set, 4. PP (ප්‍රමිතිය පිළිබඳ සහතික වන Sample Submission), 5. Shipment, 6. Testing Trial.'
+      },
+      {
+        id: 63,
+        section: 'knitting',
+        question: 'Bulk Knit කිරීම සඳහා අවශ්‍ය Yarn ලබා ගැනීමට සුදුසු Yarn Lot එකක් තීරණය කර Lot අංක තහවුරු කරන අවධිය කුමක්ද?',
+        options: ['Concept', 'Proto', 'Size Set', 'Shipment'],
+        correct: 3,
+        explanation: 'Shipment අවධියේදී Bulk Knit කිරීමට අවශ්‍ය Yarn ලබා ගැනීමට සුදුසු Yarn Lot එකක් තීරණය කර Lot අංක තහවුරු කරයි.'
+      },
+      {
+        id: 64,
+        section: 'knitting',
+        question: 'T2TE1525 යන Test Program නමෙහි T2, TE, 15 සහ 25 පිළිවෙලින් දක්වන්නේ කුමක්ද?',
+        options: [
+          'Top2 යන්ත්‍රය, Test Program, Diameter 15, On වන Yarn Fingers 2 සහ 5',
+          'Trial 2, Tension Error, 15 needles, 25 feeders',
+          'Top2S, Test End, 15 cm, Fingers 1 සහ 2',
+          'Test 2, Top1V, 15 mm, Fingers 25'
+        ],
+        correct: 0,
+        explanation: 'T2TE1525 හි T2 = Top2 යන්ත්‍රය, TE = Test Program, 15 = Diameter 15, සහ 25 = On වන Yarn Fingers 2 සහ 5 වේ.'
+      },
+      {
+        id: 65,
+        section: 'knitting',
+        question: '1EB8MBZB යන Program නමෙහි B (දෙවැනි B), Z, B (හත්වැනි B) සහ M පිළිවෙලින් දක්වන්නේ කුමක්ද?',
+        options: [
+          'Trial 2 (දෙවැනි Trial), Size Set submission (Z), Body component (B), Medium size (M)',
+          'Body component, Medium size, Trial 1, PP submission',
+          'Sleeve component, Large size, Proto submission, Trial 3',
+          'Belt component, Small size, Shipment, Trial 4'
+        ],
+        correct: 0,
+        explanation: '1EB8MBZB සංකේතයට අනුව 1EB8 = Style, M = Medial/Medium Size, B = Body Component, Z = Size Set Submission, B = 2nd Trial.'
+      },
+      {
+        id: 66,
+        section: 'knitting',
+        question: 'Top 2 Chain Needle Selection Standards හි 1වන, 2වන සහ 3වන පියවර පිළිවෙලින් මොනවාද?',
+        options: [
+          '1: 3rd Feeder 1X1 selection, 2: 4th Feeder Full Knit, 3: 5th Feeder 1X3 Selection',
+          '1: 1st Feeder Full Knit, 2: 2nd Feeder Full Knit, 3: 3rd Feeder 1X1 selection',
+          '1: 6th Feeder 1X1 Selection, 2: 7th Feeder Full Knit, 3: 8th Feeder Full Knit',
+          '1: 4th Feeder Full Knit, 2: 3rd Feeder 1X1 selection, 3: 5th Feeder 1X3 Selection'
+        ],
+        correct: 0,
+        explanation: 'Top 2 Chain Needle Selection Standards: 1. 3rd Feeder 1X1 selection, 2. 4th Feeder Full Knit, 3. 5th Feeder 1X3 Selection, 4. 6th Feeder 1X1 Selection, 5–8. 7th, 8th, 1st, 2nd Feeders Full Knit.'
+      },
+      {
+        id: 67,
+        section: 'knitting',
+        question: 'Step of Standard Chain හි 1වන පියවර සහ 5වන පියවර පිළිවෙලින් මොනවාද?',
+        options: ['1: Speed 30 Rpm, 5: Tutti Off Every Feeders', '1: Valve Open, 5: Speed 30 Rpm', '1: Dial Down, 5: Valve Closed', '1: Pattern, 5: Dial Up'],
+        correct: 0,
+        explanation: 'Step of Standard Chain හි: 1. Speed 30 Rpm, 2. Valve Closed, 3. 87 On, 4. N19, 5. Tutti Off Every Feeders.'
+      },
+      {
+        id: 68,
+        section: 'knitting',
+        question: 'Garment Check කිරීමේදී මුලින්ම Board එකට දමන්නේ කුමන පැත්තද සහ Bin එකෙන් GMT ගන්නේ කෙසේද?',
+        options: [
+          'හොඳ පිට පිටට පෙනෙන සේ; පහළින් ඇදගෙන',
+          'Rubber එක පැත්තෙන් GMT ගෙන Rubber එක පරීක්ෂා කර, මුලින් කණපිට පැත්ත පිටට පෙනෙන සේ Board එකට දමයි',
+          'Cutting Line එකෙන් අල්ලා, මුලින් හොඳ පිට පිටට දමයි',
+          'Board එකක් නොමැතිව අතේ තබා පරීක්ෂා කරයි'
+        ],
+        correct: 1,
+        explanation: 'Bin එකේ GMT Rubber පැත්තෙන් ගෙන Rubber පරීක්ෂා කර, මුලින් කණපිට පැත්ත පිටට පෙනෙන සේ Board එකට දමා Hem, Body, Cutting Line බලා, පසුව හොඳ පිට පිටට දමා පරීක්ෂා කරයි.'
+      },
+      {
+        id: 69,
+        section: 'knitting',
+        question: 'Quantity එකක් Knit කරගෙන යන අතරතුර කී Garment වලට වරක් Spot Dye දමා පරීක්ෂා කිරීම අනිවාර්ය වේද?',
+        options: ['Garment 2කට වරක්', 'Garment 6කට වරක්', 'Garment 10කට වරක්', 'Garment 20කට වරක්'],
+        correct: 1,
+        explanation: 'Garment Quantity එක Knit කරන අතරතුර Garment 6කට වරක් Garment එකක් Spot Dye දමා පරීක්ෂා කිරීම අනිවාර්ය වේ.'
+      },
+      {
+        id: 70,
+        section: 'knitting',
+        question: 'Style එකක් Knit කර අවසානයේ Spot Dye සම්බන්ධයෙන් අනිවාර්ය පිළිවෙල කුමක්ද?',
+        options: [
+          'අවසාන Garment එකට අමතරව තවත් එක් Garment එකක් Knit කර Spot Dye දමා පරීක්ෂා කිරීම සහ සියලු Spot Dye Garment වලට Tag එකක් දමා එකතු කර තැබීම',
+          'Spot Dye Garment ඉවත දැමීම',
+          'අවසාන Garment එක පමණක් සෝදා බැලීම',
+          '12වන Garment එක පමණක් පරීක්ෂා කිරීම'
+        ],
+        correct: 0,
+        explanation: 'Style එක Knit කර අවසානයේ අවසාන Garment එකට අමතරව තවත් එක් Garment එකක් Knit කර Spot Dye දමා පරීක්ෂා කළ යුතු අතර සියලු Spot Dye Garment වලට Tag දමා එකතු කර තැබිය යුතුය.'
+      },
+      {
+        id: 71,
+        section: 'knitting',
+        question: 'Laying Methods සහ Handling Methods භාවිතයේදී සේවකයෙකු අනුගමනය කළ යුතු නිවැරදි පිළිවෙල කුමක්ද?',
+        options: [
+          'තම පළපුරුද්ද හෝ හුරුව මත Lay සහ Batch කිරීම',
+          'එම Sub Trial එකට අදාලව ලබා දී ඇති Laying Method අනිවාර්යයෙන් අනුගමනය කිරීම; ගැටළුවක් ඇත්නම් IE කණ්ඩායම සමඟ සාකච්ඡා කිරීම',
+          'සියලු Styles වලට එකම Laying Method භාවිත කිරීම',
+          'Batch සකසන විට Folding Mark ගැන නොසැලකීම'
+        ],
+        correct: 1,
+        explanation: 'Folding Mark අවම කිරීමට එම Sub Trial එකට ලබා දී ඇති Laying/Handling Method අනිවාර්යයෙන් අනුගමනය කළ යුතුය. ගැටළුවක් ඇත්නම් IE කණ්ඩායම සමඟ සාකච්ඡා කළ යුතුය.'
+      },
+      {
+        id: 72,
+        section: 'knitting',
+        question: 'Yarn Tension තැබීමෙන් වළක්වා ගත හැකි Knitting Rejects මොනවාද?',
+        options: ['Barre, Miss Yarn, Plating, Grinning', 'Door Panel crack, Air blower leak', 'Oil leak, Luwa filter block', 'QR scan error, Shift delay'],
+        correct: 0,
+        explanation: 'Yarn Tension වෙනස් වීමෙන් ඇතිවන Barre, Miss Yarn, Plating, Grinning වැනි Knitting Rejects නිවැරදි Tension තැබීමෙන් වළක්වා ගත හැක.'
+      },
+      {
+        id: 73,
+        section: 'knitting',
+        question: 'Garment Weight නිවැරදිව ලබා ගැනීමේ ප්‍රයෝජන අතරට ඇතුළත් වන්නේ කුමක්ද?',
+        options: [
+          'Garment එකේ මිල තීරණය කිරීම, Dye Plan කිරීම සහ Dye Chemical Order කිරීම',
+          'Needle ගණන ගණනය කිරීම',
+          'ROJ Dip Switch මාරු කිරීම',
+          '5S පරීක්ෂා කිරීම'
+        ],
+        correct: 0,
+        explanation: 'Garment Weight මගින් Garment එකේ මිල තීරණය කිරීම, Dye Plan කිරීම සහ Dye Chemical Order කිරීම සිදු කරයි.'
+      },
+      {
+        id: 74,
+        section: 'knitting',
+        question: 'Knit කිරීමේදී ඇතිවන දෝෂ පෙන්වා දීමෙන් ලැබෙන ප්‍රයෝජනයක් වන්නේ කුමක්ද?',
+        options: [
+          'දෝෂ රහිත Program එකක් Bulk එකට ලබා දීම සහ Folding mark, Crease mark වැනි ගැටළු වලට විසඳුම් දීම',
+          'Yarn Lot අංක මැකීම',
+          'Speed 0 කිරීම',
+          'Sinker ඉවත් කිරීම'
+        ],
+        correct: 0,
+        explanation: 'Program errors, Knit අපහසුතා සහ Folding mark / Crease mark වැනි ගැටළු හඳුනාගෙන දෝෂ රහිත Program එකක් Bulk වෙත ලබා දීමට හැකි වේ.'
+      },
+      {
+        id: 75,
+        section: 'knitting',
+        question: 'Trial එකක් සහ Submission එකක් අතර වෙනස කුමක්ද?',
+        options: [
+          'Trial යනු Style තුළ කෙරෙන වෙනස්කම් සඳහා Knit කිරීමයි; Submission යනු ගැනුම්කරු වෙත යැවීමට Knit කරන Fabric වේ',
+          'Trial යනු Bulk නිෂ්පාදනයයි; Submission යනු Cleaning ක්‍රියාවලියයි',
+          'දෙකම එකම අර්ථය දෙයි',
+          'Submission යනු Machine පිරිසිදු කිරීමයි'
+        ],
+        correct: 0,
+        explanation: 'Trial යනු Style තුළ කෙරෙන වෙනස්කම් සඳහා Knit කිරීම වන අතර Submission යනු ගැනුම්කරු වෙත යැවීමට Knit කරන Fabric වේ.'
+      },
+
+      // ================= 4. SOFTWARE HANDLING & NAUTILUS CODES (76 - 88) =================
+      {
+        id: 76,
+        section: 'software',
+        question: 'Function Keys වලින් F1, F3, F5 සහ F6 වල කාර්යයන් පිළිවෙලින් කුමක්ද?',
+        options: [
+          'F1: එකම පියවරක ඒකාකාරීව තබා ගැනීම; F3: Garment එකක් Knit වූ පසු යන්ත්‍රය නතර කිරීම; F5: වේගය 1/4 දක්වා අඩු කිරීම; F6: වේගය 1/2 දක්වා අඩු කිරීම',
+          'F1: Error මැකීම; F3: Air Blower On; F5: නඩත්තු කටයුතු; F6: Chain Reset',
+          'F1: වේගය 1/2 කිරීම; F3: වේගය 1/4 කිරීම; F5: යන්ත්‍රය නතර කිරීම; F6: එකම පියවර',
+          'F1: FDU Program; F3: ROJ Twist; F5: KTF Tension; F6: Speed Set'
+        ],
+        correct: 0,
+        explanation: 'F1: පියවර ඉදිරියට යාම වළක්වා එකම පියවරක තබයි; F3: Garment Knit වූ පසු නතර කරයි; F5: සම්මත වේගයෙන් 1/4ට අඩු කරයි; F6: 1/2ට අඩු කරයි.'
+      },
+      {
+        id: 77,
+        section: 'software',
+        question: 'Function Keys වලින් F4, F7, F8 සහ F9 වල කාර්යයන් පිළිවෙලින් කුමක්ද?',
+        options: [
+          'F4: විශේෂිත Step වලදී ස්වයංක්‍රියව නතර කිරීම; F7: 110 Air Blower Manual On; F8: Error Message ඉවත් කිරීම; F9: නඩත්තු කටයුතු',
+          'F4: Garment කපා ඉවත් කිරීම; F7: වේගය 1/4; F8: වේගය 1/2; F9: Garment නතර කිරීම',
+          'F4: ROJ Off; F7: Sensor Off; F8: Yarn Length; F9: KTF Tension',
+          'F4: F0 සමඟ සමාන; F7: F2 සමඟ සමාන; F8: F3 සමඟ සමාන; F9: F1 සමඟ සමාන'
+        ],
+        correct: 0,
+        explanation: 'F4: විශේෂිත Step වලදී ස්වයංක්‍රියව නතර කරයි; F7: 110 Air Blower Manual On; F8: Error Message ඉවත් කරයි; F9: නඩත්තු කටයුතු සඳහා භාවිත වේ.'
+      },
+      {
+        id: 78,
+        section: 'software',
+        question: 'Chain Reset සඳහා F0 සහ F2 ක්‍රම දෙකෙන් යන්ත්‍රයට හානියක් විය හැකි (Needle කැඩීම, Garment උඩ ගැසීම වැනි) අවස්ථාවල භාවිත කළ යුතු ආරක්ෂිතම ක්‍රමය කුමක්ද?',
+        options: ['F2 භාවිත කිරීම', 'F0 භාවිත කිරීම', 'F5 පමණක් එබීම', 'F8 පමණක් එබීම'],
+        correct: 1,
+        explanation: 'F0 භාවිතයෙන් Garment Knit වෙමින් තිබූ තැනම නවතා කපා ඉවත් කළ හැකි බැවින් දෝෂ, Needle කැඩීම හෝ Garment උඩ ගැසීම වැනි අවස්ථාවල ආරක්ෂිතම ක්‍රමය F0 වේ.'
+      },
+      {
+        id: 79,
+        section: 'software',
+        question: 'F2 භාවිත කරන විට සිදුවන්නේ කුමක්ද සහ එය යන්ත්‍රයේ දෝෂයකදී සුදුසු නොවන්නේ ඇයි?',
+        options: [
+          'Economises ගණන 1කට අඩු වී පියවර ඉක්මනින් ඉදිරියට ගොස් Garment ඉවත් වේ; හානියක් ඇති විට භාවිත කළහොත් හානිය තවත් වැඩි විය හැක',
+          'Pattern එකක් Knit වී වේගය වැඩි වේ; එය සැමවිටම ආරක්ෂිතය',
+          'යන්ත්‍රය සම්පූර්ණයෙන් Shut Down වේ',
+          'KTF Tension ස්වයංක්‍රියව reset වේ'
+        ],
+        correct: 0,
+        explanation: 'F2 භාවිතයේදී Economises 1කට අඩු වී Steps ඉක්මනින් ඉදිරියට ගොස් Garment ඉවත් වේ (Pattern Knitt නොවේ). යන්ත්‍රයට හානියක් වී ඇති විට F2 භාවිතයෙන් හානිය තවත් වැඩි විය හැක.'
+      },
+      {
+        id: 80,
+        section: 'software',
+        question: 'TAB KEY shortcuts අතරින් S, X, H සහ N යන අකුරු වල කාර්යයන් පිළිවෙලින් කුමක්ද?',
+        options: [
+          'S: 1,2,3 Finger Off; X: 1,2,3 Finger On (S මගින් off කළ විට); H: 4,5,6,7,8 Finger Off; N: 4,5,6,7,8 Finger On (H මගින් off කළ විට)',
+          'S: 6th Rubber Trapper On; X: 6th Rubber Trapper Off; H: 2nd Rubber Trapper On; N: 2nd Rubber Trapper Off',
+          'S: Sensor Deactivate; X: Sensor Reactivate; H: Memory Follow; N: Speed Set',
+          'S: 4,5,6 Finger Off; X: 1,2,3 Finger Off; H: 1,2,3 Finger On; N: 4,5,6 Finger On'
+        ],
+        correct: 0,
+        explanation: 'TAB KEY shortcuts: S = 1,2,3 Finger Off; X = 1,2,3 Finger On (S මගින් off කළ විට); H = 4,5,6,7,8 Finger Off; N = 4,5,6,7,8 Finger On (H මගින් off කළ විට).'
+      },
+      {
+        id: 81,
+        section: 'software',
+        question: 'TAB KEY shortcuts අතරින් 6වන Feeder එකේ Rubber Trapper On/Off (A, Z) සහ 2වන Feeder එකේ Rubber Trapper On/Off (G, B) නිවැරදිව දැක්වෙන්නේ කුමක්ද?',
+        options: ['A: 6th On, Z: 6th Off, G: 2nd On, B: 2nd Off', 'G: 6th On, B: 6th Off, A: 2nd On, Z: 2nd Off', 'Z: 6th On, A: 6th Off, B: 2nd On, G: 2nd Off', 'A: 2nd On, Z: 2nd Off, G: 6th On, B: 6th Off'],
+        correct: 0,
+        explanation: 'A = 6වන Feeder Rubber Trapper On, Z = 6වන Feeder Rubber Trapper Off, G = 2වන Feeder Rubber Trapper On, B = 2වන Feeder Rubber Trapper Off.'
+      },
+      {
+        id: 82,
+        section: 'software',
+        question: 'Sensor deactivating, Sensor Reactivating සහ Memory following සඳහා නිවැරදි Keyboard කෙටි මං මොනවාද?',
+        options: [
+          'Deactivating: Space -> F -> D; Reactivating: Space -> F -> R; Memory following: Space -> F -> F',
+          'Deactivating: Space -> I -> K; Reactivating: Space -> I -> V; Memory following: Space -> V',
+          'Deactivating: Space -> L -> A; Reactivating: Space -> L -> M; Memory following: Space -> F -> D',
+          'Deactivating: Space -> F -> R; Reactivating: Space -> F -> D; Memory following: Space -> L -> A'
+        ],
+        correct: 0,
+        explanation: 'Sensor deactivating: Space -> F -> D; Sensor Reactivating: Space -> F -> R; Memory following: Space -> F -> F.'
+      },
+      {
+        id: 83,
+        section: 'software',
+        question: 'KTF Tension සැකසීම, SPEED සැකසීම සහ YARN LENGTH සැකසීම (All / Manual) සඳහා shortcuts මොනවාද?',
+        options: [
+          'KTF Tension: Space -> I -> K; SPEED: Space -> V; YARN LENGTH: Space -> L -> A (all) / Space -> L -> M (Manual)',
+          'KTF Tension: Space -> V; SPEED: Space -> I -> K; YARN LENGTH: Space -> F -> F',
+          'KTF Tension: Space -> L -> A; SPEED: Space -> F -> D; YARN LENGTH: Space -> I -> V',
+          'KTF Tension: Space -> I -> V; SPEED: Space -> L -> M; YARN LENGTH: Space -> V'
+        ],
+        correct: 0,
+        explanation: 'KTF Tension: Space -> I -> K (තවත් සටහනක Space -> I -> V ලෙසද දැක්වේ); SPEED: Space -> V; YARN LENGTH: Space -> L -> A (all) සහ Space -> L -> M (Manual).'
+      },
+      {
+        id: 84,
+        section: 'software',
+        question: 'KTF Yarn Option වල "All Yarn", "All Yarn 2" සහ "Elastic Rubber Yarn" පිළිවෙලින් අදාළ වන්නේ කුමන Yarn වර්ග වලටද?',
+        options: [
+          'All Yarn: Cover Spandex Yarn (AJ/ACY); All Yarn 2: Filament Yarn; Elastic Rubber Yarn: Elastic Rubber Yarn',
+          'All Yarn: Filament Yarn; All Yarn 2: Rubber Yarn; Elastic Rubber Yarn: Cover Spandex Yarn',
+          'All Yarn: Cotton Yarn; All Yarn 2: Wool Yarn; Elastic Rubber Yarn: Silk Yarn',
+          'සියල්ලටම එකම Option එක වේ'
+        ],
+        correct: 0,
+        explanation: 'KTF Yarn Option: 1. All Yarn - Cover Spandex Yarn (AJ/ACY), 2. All Yarn 2 - Filament Yarn, 3. Elastic Rubber Yarn - Elastic Rubber Yarn.'
+      },
+      {
+        id: 85,
+        section: 'software',
+        question: 'ROJ (LGL) එකේ Twist එක (S හෝ Z) වෙනස් කිරීමේ පිළිවෙල කුමක්ද?',
+        options: [
+          'Main Switch එකෙන් ROJ Off කර, ROJ හි Dip Switch වලින් පහළ සිට බලන විට පළමු Switch එක වෙනස් කිරීම',
+          'Machine Run වෙමින් තිබියදී ඉහළ Switch එක එබීම',
+          'KTF Tension අඩු කිරීම',
+          'Door Panel ඉවත් කර Pattern Pin මාරු කිරීම'
+        ],
+        correct: 0,
+        explanation: 'ROJ Twist (S/Z) වෙනස් කිරීමට: (1) Main Switch එකෙන් ROJ Off කර, (2) ROJ Dip Switch වලින් පහළ සිට බලන විට පළමු Switch එක වෙනස් කළ යුතුය.'
+      },
+      {
+        id: 86,
+        section: 'software',
+        question: 'Nautilus Code ලෙස "2. Dev-CETME" සහ "18. Bubble/ Production/ Pilot/ Catchup Time" යොදන්නේ කුමන අවස්ථාවලද?',
+        options: [
+          'Dev-CETME: QCO නොවන අවස්ථාවක Cetme Measurement සැකසීමේදී; 18: කෑම වේලාවන් වලට පිටත් වීමේදී ආදී අවස්ථා වලදී',
+          'Dev-CETME: Needle කැඩුණු විට; 18: Yarn ඉවර වූ විට',
+          'Dev-CETME: කෑම වේලාවට; 18: Change-Over වලදී',
+          'දෙකම No Plan සඳහා යොදයි'
+        ],
+        correct: 0,
+        explanation: 'Code 2 (Dev-CETME) QCO නොවන අවස්ථාවක Cetme Measurement සැකසීමේදීද, Code 18 කෑම වේලාවන් වලට පිටත් වීමේදීද යොදයි.'
+      },
+      {
+        id: 87,
+        section: 'software',
+        question: 'QCO (Quick Change Over) සම්බන්ධ DEV C/O Nautilus Codes 40 සිට 44 දක්වා පිළිවෙලින් කවරේද?',
+        options: [
+          '40: DEV C/O - Yarn Feeding; 41: Basic MC Setting; 42: MC Standardization; 43: First Tube Knitting; 44: Measurement & Quality Confirmation',
+          '40: Measurement & Quality Confirmation; 41: First Tube Knitting; 42: MC Standardization; 43: Basic MC Setting; 44: Yarn Feeding',
+          '40: No Plan; 41: Change-Over; 42: Barre; 43: Sinker Line; 44: No Yarn',
+          '40: Maint Break Down; 41: Yarn Change; 42: Pilling; 43: Laddering; 44: Plating'
+        ],
+        correct: 0,
+        explanation: 'QCO Codes: 40 DEV C/O - Yarn Feeding, 41 Basic MC Setting, 42 MC Standardization, 43 First Tube Knitting, 44 Measurement & Quality Confirmation.'
+      },
+      {
+        id: 88,
+        section: 'software',
+        question: 'Nautilus Code "13. M/C Service/ Luwa Cutting/ MC std/ MC Cleaning" යොදන්නේ කුමන අවස්ථාවකද?',
+        options: [
+          'යන්ත්‍ර සේවා, Luwa Cutting/Filter හෝ MC Cleaning / Std සිදු කිරීමේදී',
+          'Yarn Consumption ගන්නා විට',
+          'Garment එකක් Knit වී අවසන් වූ විට',
+          'Shift Yarn මාරු කරන විට'
+        ],
+        correct: 0,
+        explanation: 'Code 13 (M/C Service/ Luwa Cutting/ MC std/ MC Cleaning / Luwa Filter) යන්ත්‍ර සේවා, Luwa සහ MC Cleaning / Std කටයුතු වලදී යොදයි.'
+      },
+
+      // ================= 5. MOS, DAILY WORK, CAM PATH & MANAGEMENT (89 - 100) =================
+      {
+        id: 89,
+        section: 'mos',
+        question: 'MOS සංකල්පය නිවැරදිව අර්ථ දැක්වෙන්නේ කෙසේද?',
+        options: [
+          'නාස්ති හඳුනා ගැනීම හා අඛණ්ඩ දියුණුව තුළින් නාස්ති අවම කර නිෂ්පාදන කළට වේලාවට ඉහළ තත්ත්වයෙන් අවම වියදමකින් නිම කිරීමේ ක්‍රමානුකූල ප්‍රවේශයයි',
+          'යන්ත්‍ර වල වේගය පමණක් වැඩි කිරීමේ ක්‍රමයයි',
+          'නව Style පමණක් නිර්මාණය කිරීමේ ක්‍රමයයි',
+          'Shift කාලසටහනක් පමණි'
+        ],
+        correct: 0,
+        explanation: 'MOS යනු නාස්ති හඳුනා ගැනීම හා අඛණ්ඩ දියුණුව තුළින් නාස්ති අවම කර නිෂ්පාදන කළට වේලාවට ඉහළ තත්ත්වයෙන් අවම වියදමකින් නිම කිරීමේ ක්‍රමානුකූල ප්‍රවේශයයි.'
+      },
+      {
+        id: 90,
+        section: 'mos',
+        question: 'නාස්තිය (Waste) සිදුවන ක්‍රම 7 අතරින් T, I, M සහ W පිළිවෙලින් මොනවාද?',
+        options: [
+          'Transportation (ප්‍රවාහනය), Inventory (තොග), Motion (චලනය), Waiting (බලා සිටීම)',
+          'Time, Input, Machine, Work',
+          'Tension, Index, Meter, Weight',
+          'Track, Item, Mode, Way'
+        ],
+        correct: 0,
+        explanation: 'නාස්ති 7 වන්නේ: T-Transportation (ප්‍රවාහනය), I-Inventory (තොග), M-Motion (චලනය), W-Waiting (බලා සිටීම), O-Over Product, O-Over Process, D-Defect.'
+      },
+      {
+        id: 91,
+        section: 'mos',
+        question: '5S පියවර 5 — SEIRI, SEITON, SEISO, SEIKETSU, SHITSUKE — පිළිවෙලින් අදහස් කරන්නේ කුමක්ද?',
+        options: [
+          'අනවශ්‍ය දෑ ඉවත් කිරීම, පිළිවෙළකට තැබීම, පිරිසිදුකම, සම්මතකරණය, පවත්වා ගැනීම',
+          'පිරිසිදුකම, අනවශ්‍ය දෑ ඉවත් කිරීම, පිළිවෙළකට තැබීම, පවත්වා ගැනීම, සම්මතකරණය',
+          'සම්මතකරණය, පවත්වා ගැනීම, පිරිසිදුකම, පිළිවෙළකට තැබීම, ඉවත් කිරීම',
+          'පිළිවෙළකට තැබීම, ඉවත් කිරීම, පිරිසිදුකම, පරීක්ෂා කිරීම, වාර්තා කිරීම'
+        ],
+        correct: 0,
+        explanation: '5S: Seiri (අනවශ්‍ය දෑ ඉවත් කිරීම), Seiton (පිළිවෙළකට තැබීම), Seiso (පිරිසිදුකම), Seiketsu (සම්මතකරණය), Shitsuke (පවත්වා ගැනීම).'
+      },
+      {
+        id: 92,
+        section: 'mos',
+        question: '"කයිසන්" (Kaizen) යනු කුමක්ද?',
+        options: [
+          'නිරන්තර වැඩිදියුණු කිරීම පිළිබඳ සංකල්පයකි (අලුත් අදහසක් / වැඩිදියුණු කිරීමක් / හොඳ වෙනසක් සඳහා ක්‍රියාකාරකමක්)',
+          'යන්ත්‍රයක් නතර කිරීමේ Button එකකි',
+          'Yarn මිනුම් ඒකකයකි',
+          'Garment Defect වර්ගයකි'
+        ],
+        correct: 0,
+        explanation: 'කයිසන් (Kaizen) යනු නිරන්තර වැඩිදියුණු කිරීම පිළිබඳ සංකල්පයකි; එය අලුත් අදහසක්, වැඩිදියුණු කිරීමක් හෝ හොඳ වෙනසක් සඳහා ක්‍රියාකාරකමකි.'
+      },
+      {
+        id: 93,
+        section: 'mos',
+        question: 'SOP / STW යනු කුමක්ද සහ ඒවාට අනුව වැඩ කිරීමෙන් ලැබෙන වාසි මොනවාද?',
+        options: [
+          'වර්තමානයේ සැවොම පිළිගත් කාර්යක්ෂම, ආරක්ෂාකාරී හොඳම ක්‍රමයයි; කාර්යක්ෂමතාව වැඩි, ආරක්ෂාව සහතිකයි, Reject අඩුයි, මානසික පීඩනය අඩුයි, වැරදි අවම වේ',
+          'වැඩ කරන වේගය අඩු කරන රීති පොතකි',
+          'Shift Leaders ලට පමණක් අදාළ ලේඛනයකි',
+          'Yarn Condition කිරීමේ කාලය වැඩි කරයි'
+        ],
+        correct: 0,
+        explanation: 'SOP/STW යනු වර්තමානයේ සැවොම පිළිගත් කාර්යක්ෂම හා ආරක්ෂාකාරී හොඳම ක්‍රමයයි. එයින් කාර්යක්ෂමතාව ඉහළ යයි, ආරක්ෂාව සහතික වේ, Reject සහ වැරදි අඩු වේ.'
+      },
+      {
+        id: 94,
+        section: 'mos',
+        question: 'Demarcation Color වල කහ සහ කළු, කොළ සුදු, නිල් සුදු සහ රතු සුදු පිළිවෙලින් දක්වන්නේ කුමක්ද?',
+        options: [
+          'කහ-කළු: අවදානම් ප්‍රදේශ; කොළ-සුදු: ආරක්ෂිත ප්‍රදේශ / ප්‍රථමාධාර; නිල්-සුදු: කරත්ත වැනි දෑ නවතා තබන ස්ථාන; රතු-සුදු: ගිනිනිවන උපකරණ හා Power Panel',
+          'කහ-කළු: ගිනිනිවන උපකරණ; කොළ-සුදු: අවදානම් ප්‍රදේශ; නිල්-සුදු: ප්‍රථමාධාර; රතු-සුදු: මාර්ග',
+          'කහ-කළු: කරත්ත; කොළ-සුදු: Power Panel; නිල්-සුදු: අවදානම් ප්‍රදේශ; රතු-සුදු: ආරක්ෂිත ප්‍රදේශ',
+          'සියල්ල මාර්ග සීමා පමණි'
+        ],
+        correct: 0,
+        explanation: 'කහ: මාර්ග හා සීමා; කහ-කළු: අවදානම් ප්‍රදේශ; කොළ-සුදු: ආරක්ෂිත ප්‍රදේශ හා ප්‍රථමාධාර; නිල්-සුදු: කරත්ත නවතා තබන ස්ථාන; රතු-සුදු: ගිනිනිවන උපකරණ හා Power Panel.'
+      },
+      {
+        id: 95,
+        section: 'mos',
+        question: 'Dev Machine Team Member කෙනෙකු වැඩට පැමිණීමේ සම්මත වේලාව සහ 5S පරීක්ෂා කර නිවැරදි කර ගැනීමේ වේලාව පිළිවෙලින් කුමක්ද?',
+        options: ['6:55 වන විට පැමිණීම සහ 7:20 වන විට 5S පරීක්ෂා කර නිවැරදි කර ගැනීම', '7:00 පැමිණීම සහ 8:00 5S', '6:30 පැමිණීම සහ 7:00 5S', '7:20 පැමිණීම සහ 7:45 5S'],
+        correct: 0,
+        explanation: 'Day to Day Work සටහනට අනුව 6:55 වන විට වැඩට පැමිණ ඇඟිලි සළකුණු තබා, 7:20 වන විට 5S පරීක්ෂා කර නිවැරදි කර ගත යුතුය.'
+      },
+      {
+        id: 96,
+        section: 'mos',
+        question: 'වැඩ පැමිණි පසු Dev Machine Team Member කෙනෙකු සිදු කරන කාර්යයන් අතරට ඇතුළත් වන්නේ කුමක්ද?',
+        options: [
+          'ඇඟිලි සළකුණු තැබීම, පෙර Shift update ලබා ගැනීම, NAUTILUS CODE සහ Shift/Module Yarn පරීක්ෂා කිරීම, Machine QR Code සහ File Scan කිරීම, Toolbox සහ යන්ත්‍රය පිරිසිදු කිරීම',
+          'පිටවීමේ ඇඟිලි සළකුණු තබා නිවසට යාම පමණි',
+          'කෙලින්ම Bulk Order භාර ගැනීම',
+          '5S නොසලකා හැරීම'
+        ],
+        correct: 0,
+        explanation: 'පැමිණි පසු Shift/Garment/File/Bin update ගැනීම, Nautilus Code හා Shift/Module Yarn බැලීම, Machine QR හා File Scan කිරීම, Toolbox සහ යන්ත්‍ර පිරිසිදු කිරීම හා 5S සිදු කරයි.'
+      },
+      {
+        id: 97,
+        section: 'mos',
+        question: 'වැඩ අවසන් කර පිටවීමට පෙර Dev Machine Team Member කෙනෙකු සිදු කරන කාර්යයන් මොනවාද?',
+        options: [
+          'Reject GMT සහ Empty Yarn Corn ඉවත් කිරීම, Reject Collecting Bin වලට GMT දැමීම, Toolbox පරීක්ෂා කිරීම, Shift Yarn මාරු කිරීම, Update Record කිරීම, පැමිණෙන Shift එකට Update දීම, පිටවීම සටහන් කිරීම',
+          'යන්ත්‍රය ක්‍රියාත්මකව තබා පිටව යාම',
+          'Empty Yarn Corn එකතු කර 5S නොකිරීම',
+          'Toolbox පරීක්ෂා නොකිරීම'
+        ],
+        correct: 0,
+        explanation: 'පිටවීමට පෙර Reject GMT & Empty Yarn Corn ඉවත් කිරීම, Reject Bin වලට GMT දැමීම, Toolbox බැලීම, Shift Yarn මාරු කිරීම, Update Record කිරීම, ඊළඟ Shift එකට Update දීම සහ පිටවීම සටහන් කිරීම සිදු කරයි.'
+      },
+      {
+        id: 98,
+        section: 'mos',
+        question: 'Management Structure අනුව Ranjana Kulathunga, Buddhika Liyanage සහ Wiranga Gunarathna යන මහත්වරුන්ගේ තනතුරු පිළිවෙලින් කුමක්ද?',
+        options: [
+          'Director - Manufacturing & Operation; Deputy General Manager - Development; Manager - Development Knitting',
+          'Assistant Manager; Senior Executive; Shift Leader',
+          'Shift A Executive; Shift B Executive; Shift C Executive',
+          'Manager - Development Knitting; Director; Assistant Manager'
+        ],
+        correct: 0,
+        explanation: 'Ranjana Kulathunga: Director (Manufacturing & Operation), Buddhika Liyanage: Deputy General Manager (Development), Wiranga Gunarathna: Manager (Development Knitting).'
+      },
+      {
+        id: 99,
+        section: 'mos',
+        question: 'Management Structure හි Nimal Thilakarathna, Udara Premathilaka සහ Imesh Kalhara යන මහත්වරුන්ගේ තනතුරු පිළිවෙලින් කුමක්ද?',
+        options: [
+          'Assistant Manager - Development; Senior Executive - Development Knitting; Senior Executive - Development Knitting',
+          'Director; Deputy General Manager; Shift Leader',
+          'Shift A Executive; Shift B Executive; Shift C Executive',
+          'Shift Leaders — Pathum, Tharindu, Tharanga'
+        ],
+        correct: 0,
+        explanation: 'Nimal Thilakarathna: Assistant Manager (Development); Udara Premathilaka: Senior Executive (Development Knitting); Imesh Kalhara: Senior Executive (Development Knitting).'
+      },
+      {
+        id: 100,
+        section: 'mos',
+        question: 'Shift Executive Structure සහ Shift Leaders අනුව Shift A, Shift B, Shift C Executives සහ Shift Leaders පිළිවෙලින් කවුරුන්ද?',
+        options: [
+          'Executives: Suneth Nalindra (Shift A), Thusan Jayawardana (Shift B), Sachin Mahanama (Shift C); Shift Leaders: Pathum, Tharindu, Tharanga',
+          'Executives: Pathum, Tharindu, Tharanga; Shift Leaders: Suneth, Thusan, Sachin',
+          'Executives: Ranjana, Buddhika, Wiranga; Shift Leaders: Nimal, Udara, Imesh',
+          'Shift A: Tharindu, Shift B: Pathum, Shift C: Tharanga'
+        ],
+        correct: 0,
+        explanation: 'Shift Executives: Suneth Nalindra (Shift A), Thusan Jayawardana (Shift B), Sachin Mahanama (Shift C); Shift Leaders: Pathum, Tharindu, Tharanga.'
+      }
+    ];
+
+    /**
+     * Application State
+     */
+    const state = {
+      screen: 'start', // 'start' | 'quiz' | 'results'
+      mode: 'full', // 'full' | 'topic' | 'quick25'
+      selectedSection: 'yarn',
+      feedbackMode: 'instant', // 'instant' | 'end'
+      timerEnabled: false,
+      timerMinutes: 90,
+      remainingSeconds: 90 * 60,
+      activeQuestions: [],
+      currentIndex: 0,
+      answers: {}, // questionId -> optionIndex
+      flagged: {}, // questionId -> boolean
+      reviewFilter: 'all' // 'all' | 'wrong' | 'flagged'
+    };
+
+    let timerInterval = null;
+
+    function startTimerIfNeeded() {
+      stopTimer();
+      if (!state.timerEnabled) return;
+      state.remainingSeconds = Math.max(5, Number(state.timerMinutes) || 60) * 60;
+      timerInterval = setInterval(() => {
+        if (state.screen !== 'quiz') {
+          stopTimer();
+          return;
+        }
+        if (state.remainingSeconds > 0) {
+          state.remainingSeconds -= 1;
+          updateTimerDomOnly();
+        } else {
+          stopTimer();
+          submitQuiz();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function formatTime(totalSec) {
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+    }
+
+    function updateTimerDomOnly() {
+      const el = document.getElementById('live-timer-display');
+      if (el) {
+        el.textContent = formatTime(state.remainingSeconds);
+        if (state.remainingSeconds <= 120) {
+          el.classList.add('text-rose-600', 'dark:text-rose-400', 'font-extrabold');
+        }
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function launchQuiz() {
+      let pool = [];
+      if (state.mode === 'full') {
+        pool = QUESTIONS.slice();
+      } else if (state.mode === 'topic') {
+        pool = QUESTIONS.filter((q) => q.section === state.selectedSection);
+      } else if (state.mode === 'quick25') {
+        pool = shuffleArray(QUESTIONS).slice(0, 25);
+      }
+
+      state.activeQuestions = pool;
+      state.currentIndex = 0;
+      state.answers = {};
+      state.flagged = {};
+      state.reviewFilter = 'all';
+      state.screen = 'quiz';
+
+      if (state.mode === 'quick25' && !state.timerEnabled) {
+        state.timerMinutes = 25;
+      } else if (state.mode === 'full' && !state.timerEnabled) {
+        state.timerMinutes = 90;
+      } else if (state.mode === 'topic' && !state.timerEnabled) {
+        state.timerMinutes = Math.max(15, pool.length);
+      }
+
+      startTimerIfNeeded();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectAnswer(qId, optIdx) {
+      // In instant feedback mode, lock once answered so learners test genuine recall
+      if (state.feedbackMode === 'instant' && state.answers[qId] !== undefined) {
+        return;
+      }
+      state.answers[qId] = optIdx;
+      render();
+    }
+
+    function toggleFlag(qId) {
+      state.flagged[qId] = !state.flagged[qId];
+      render();
+    }
+
+    function goToQuestion(idx) {
+      if (idx >= 0 && idx < state.activeQuestions.length) {
+        state.currentIndex = idx;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function submitQuiz() {
+      stopTimer();
+      state.screen = 'results';
+      state.reviewFilter = 'all';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetToStart() {
+      stopTimer();
+      state.screen = 'start';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getSectionMeta(secId) {
+      return SECTIONS.find((s) => s.id === secId) || { title: secId };
+    }
+
+    function computeResults() {
+      const total = state.activeQuestions.length;
+      let correctCount = 0;
+      let wrongCount = 0;
+      let unansweredCount = 0;
+
+      const bySection = {};
+      SECTIONS.forEach((sec) => {
+        bySection[sec.id] = {
+          id: sec.id,
+          title: sec.title,
+          total: 0,
+          correct: 0
+        };
+      });
+
+      state.activeQuestions.forEach((q) => {
+        if (!bySection[q.section]) {
+          bySection[q.section] = { id: q.section, title: q.section, total: 0, correct: 0 };
+        }
+        bySection[q.section].total += 1;
+
+        const chosen = state.answers[q.id];
+        if (chosen === undefined) {
+          unansweredCount += 1;
+        } else if (chosen === q.correct) {
+          correctCount += 1;
+          bySection[q.section].correct += 1;
+        } else {
+          wrongCount += 1;
+        }
+      });
+
+      const percentage = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      return {
+        total,
+        correctCount,
+        wrongCount,
+        unansweredCount,
+        percentage,
+        passed: percentage >= 75,
+        bySection: Object.values(bySection).filter((s) => s.total > 0)
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderStartScreen() {
+      const totalAnsweredAllTime = 100;
+      return `
+        <div class="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-12">
+          <!-- Hero Header -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm mb-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                නව නිර්මාණ අංශය • Development Knitting (2026-01-14)
+              </span>
+              <span class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+                සම්පූර්ණ ප්‍රශ්න බැංකුව: <strong>${totalAnsweredAllTime} MCQ</strong>
+              </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white leading-snug mb-3">
+              Development Knitting — Online බහුවරණ ප්‍රශ්නාවලිය
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
+              තාක්ෂණික දැනුම අත් පොතේ ඇති <strong>Yarn Knowledge</strong>, <strong>Machine Knowledge</strong>, <strong>Knitting &amp; Style Process</strong>, <strong>Software &amp; Nautilus Codes</strong>, සහ <strong>MOS, Cam Path &amp; Management</strong> යන සියලුම කොටස් ආවරණය වන පරිදි සැකසූ සජීවී පුහුණු පද්ධතිය.
+            </p>
+          </div>
+
+          <!-- Mode Selection -->
+          <div class="mb-8">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-4">
+              1. පරීක්ෂණ ආකාරය තෝරන්න (Select Mode)
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Full 100 -->
+              <button
+                type="button"
+                onclick="setMode('full')"
+                class="text-left p-5 rounded-2xl border-2 transition cursor-pointer ${
+                  state.mode === 'full'
+                    ? 'border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40 dark:border-emerald-500 shadow-sm'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-400'
+                }"
+              >
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-emerald-600 text-white">Full Exam</span>
+                  <span class="text-sm font-bold text-emerald-700 dark:text-emerald-400">ප්‍රශ්න 100</span>
+                </div>
+                <div class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-1">
+                  සම්පූර්ණ ප්‍රශ්න 100 විභාගය
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  අත් පොතේ සියලුම පරිච්ඡේද ආවරණය වන ප්‍රශ්න 100ම පිළිවෙලින් පිළිතුරු සපයන්න.
+                </p>
+              </button>
+
+              <!-- Topic Practice -->
+              <button
+                type="button"
+                onclick="setMode('topic')"
+                class="text-left p-5 rounded-2xl border-2 transition cursor-pointer ${
+                  state.mode === 'topic'
+                    ? 'border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40 dark:border-emerald-500 shadow-sm'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-400'
+                }"
+              >
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-sky-600 text-white">By Topic</span>
+                  <span class="text-sm font-bold text-sky-700 dark:text-sky-400">පරිච්ඡේද අනුව</span>
+                </div>
+                <div class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-1">
+                  විෂය කොටස අනුව පුහුණුව
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  ඔබට වැඩි අවධානයක් අවශ්‍ය Yarn, Machine, Knitting, Software හෝ MOS කොටස පමණක් තෝරා පුහුණු වන්න.
+                </p>
+              </button>
+
+              <!-- Quick 25 -->
+              <button
+                type="button"
+                onclick="setMode('quick25')"
+                class="text-left p-5 rounded-2xl border-2 transition cursor-pointer ${
+                  state.mode === 'quick25'
+                    ? 'border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40 dark:border-emerald-500 shadow-sm'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-400'
+                }"
+              >
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-amber-600 text-white">Quick Drill</span>
+                  <span class="text-sm font-bold text-amber-700 dark:text-amber-400">අහඹු 25</span>
+                </div>
+                <div class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-1">
+                  ඉක්මන් ප්‍රශ්න 25 පුහුණුව
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  සියලු කොටස් වලින් අහඹු ලෙස තෝරාගත් ප්‍රශ්න 25කින් කෙටි පරීක්ෂණයක් කරන්න.
+                </p>
+              </button>
+            </div>
+
+            ${state.mode === 'topic' ? `
+              <div class="mt-4 p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <label class="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-3">
+                  පුහුණු වීමට අවශ්‍ය කොටස තෝරන්න:
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  ${SECTIONS.map((sec) => {
+                    const count = QUESTIONS.filter((q) => q.section === sec.id).length;
+                    const active = state.selectedSection === sec.id;
+                    return `
+                      <button
+                        type="button"
+                        onclick="setSection('${sec.id}')"
+                        class="p-3.5 rounded-xl border text-left transition cursor-pointer ${
+                          active
+                            ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/50 dark:border-sky-500'
+                            : 'border-slate-200 dark:border-slate-800 hover:border-sky-400'
+                        }"
+                      >
+                        <div class="flex items-center justify-between text-xs font-semibold text-sky-700 dark:text-sky-400 mb-1">
+                          <span>${escapeHtml(sec.rangeLabel)}</span>
+                          <span>ප්‍රශ්න ${count}</span>
+                        </div>
+                        <div class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(sec.title)}</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Feedback & Timer Options -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+            <!-- Feedback Mode -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+              <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">
+                2. පිළිතුරු පරීක්ෂා කරන ක්‍රමය
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-3.5">
+                පිළිතුරු දුන් වහාම නිවැරදි බව සහ පැහැදිලි කිරීම බලන්න, නැතහොත් අවසානයේ එකවර ලකුණු ගන්න.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onclick="setFeedbackMode('instant')"
+                  class="p-3 rounded-xl border text-left transition cursor-pointer ${
+                    state.feedbackMode === 'instant'
+                      ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100'
+                      : 'border-slate-200 dark:border-slate-800'
+                  }"
+                >
+                  <div class="text-sm font-bold">ක්ෂණික පිළිතුරු</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">Instant Feedback &amp; Rationale</div>
+                </button>
+                <button
+                  type="button"
+                  onclick="setFeedbackMode('end')"
+                  class="p-3 rounded-xl border text-left transition cursor-pointer ${
+                    state.feedbackMode === 'end'
+                      ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100'
+                      : 'border-slate-200 dark:border-slate-800'
+                  }"
+                >
+                  <div class="text-sm font-bold">අවසානයේ ලකුණු දීම</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">End-of-Test Grading</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Timer Option -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">
+                  3. කාල මාපකය (Optional Timer)
+                </h3>
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    ${state.timerEnabled ? 'checked' : ''}
+                    onchange="toggleTimer(this.checked)"
+                    class="w-4 h-4 accent-emerald-600 rounded"
+                  />
+                  <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">සක්‍රිය කරන්න</span>
+                </label>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-3.5">
+                කාලය සීමා කර විභාගයක් ලෙස පුහුණු වීමට අවශ්‍ය නම් මිනිත්තු ගණන සකසන්න.
+              </p>
+              <div class="flex items-center gap-3">
+                <input
+                  type="number"
+                  min="5"
+                  max="240"
+                  value="${state.timerMinutes}"
+                  ${state.timerEnabled ? '' : 'disabled'}
+                  onchange="setTimerMinutes(this.value)"
+                  class="w-28 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold text-slate-900 dark:text-white disabled:opacity-50"
+                />
+                <span class="text-sm text-slate-600 dark:text-slate-400">මිනිත්තු (Minutes)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Launch CTA -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-emerald-900 text-white rounded-2xl p-6 shadow-md">
+            <div>
+              <div class="text-base sm:text-lg font-bold">ප්‍රශ්නාවලිය ආරම්භ කිරීමට සූදානම්ද?</div>
+              <div class="text-xs sm:text-sm text-emerald-100">
+                ඕනෑම ප්‍රශ්නයක් Flag කර නැවත පරීක්ෂා කළ හැකි අතර Question Palette මගින් පහසුවෙන් ගමන් කළ හැක.
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="launchQuiz()"
+              class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm sm:text-base shadow cursor-pointer transition shrink-0"
+            >
+              ප්‍රශ්නාවලිය අරඹන්න →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuizScreen() {
+      const q = state.activeQuestions[state.currentIndex];
+      const total = state.activeQuestions.length;
+      const secMeta = getSectionMeta(q.section);
+      const userAnswer = state.answers[q.id];
+      const isFlagged = !!state.flagged[q.id];
+      const answeredCount = Object.keys(state.answers).length;
+      const progressPct = Math.round(((state.currentIndex + 1) / total) * 100);
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const showInstantRationale = state.feedbackMode === 'instant' && userAnswer !== undefined;
+      const isCorrectInstant = userAnswer === q.correct;
+
+      return `
+        <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-8">
+          <!-- Top Bar -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 mb-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <button
+                  type="button"
+                  onclick="resetToStart()"
+                  class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition"
+                >
+                  ← මුල් පිටුව
+                </button>
+                <span class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
+                  ප්‍රශ්නය ${state.currentIndex + 1} / ${total} (Bank #${q.id})
+                </span>
+                <span class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400">
+                  ${escapeHtml(secMeta.title)}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                ${state.timerEnabled ? `
+                  <div class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-mono font-bold flex items-center gap-1.5">
+                    <span>⏱</span>
+                    <span id="live-timer-display">${formatTime(state.remainingSeconds)}</span>
+                  </div>
+                ` : ''}
+                <span class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
+                  පිළිතුරු: <strong>${answeredCount}</strong>/${total}
+                </span>
+                <button
+                  type="button"
+                  onclick="submitQuiz()"
+                  class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold cursor-pointer transition"
+                >
+                  අවසන් කර ලකුණු බලන්න
+                </button>
+              </div>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full bg-emerald-600 transition-all duration-200" style="width: ${progressPct}%"></div>
+            </div>
+          </div>
+
+          <!-- Main Two-Column Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Question Card (8 cols) -->
+            <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm">
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <span class="inline-block text-xs font-bold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                  ${escapeHtml(secMeta.title)}
+                </span>
+                <button
+                  type="button"
+                  onclick="toggleFlag(${q.id})"
+                  class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer flex items-center gap-1.5 ${
+                    isFlagged
+                      ? 'bg-amber-100 border-amber-400 text-amber-900 dark:bg-amber-950/70 dark:border-amber-600 dark:text-amber-300'
+                      : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  }"
+                >
+                  <span>${isFlagged ? '🚩 Flagged' : '🏳️ Flag for Review'}</span>
+                </button>
+              </div>
+
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed mb-6">
+                ${state.currentIndex + 1}. ${escapeHtml(q.question)}
+              </h2>
+
+              <!-- Options -->
+              <div class="space-y-3 mb-6">
+                ${q.options.map((optText, idx) => {
+                  const isSelected = userAnswer === idx;
+                  const isRightOption = q.correct === idx;
+                  let cardStyle =
+                    'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 hover:border-emerald-500 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 text-slate-800 dark:text-slate-200';
+                  let badgeStyle =
+                    'bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300';
+
+                  if (state.feedbackMode === 'instant' && userAnswer !== undefined) {
+                    if (isRightOption) {
+                      cardStyle =
+                        'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-600';
+                      badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+                    } else if (isSelected && !isRightOption) {
+                      cardStyle =
+                        'border-rose-600 bg-rose-50 dark:bg-rose-950/50 text-rose-950 dark:text-rose-100 ring-1 ring-rose-600';
+                      badgeStyle = 'bg-rose-600 text-white border-rose-600';
+                    } else {
+                      cardStyle =
+                        'border-slate-200 dark:border-slate-800 opacity-65 text-slate-600 dark:text-slate-400';
+                    }
+                  } else if (isSelected) {
+                    cardStyle =
+                      'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/45 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-600';
+                    badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+                  }
+
+                  const disabledAttr =
+                    state.feedbackMode === 'instant' && userAnswer !== undefined ? 'disabled' : '';
+
+                  return `
+                    <button
+                      type="button"
+                      ${disabledAttr}
+                      onclick="selectAnswer(${q.id}, ${idx})"
+                      class="option-card w-full p-4 rounded-xl border text-left flex items-start gap-3.5 cursor-pointer disabled:cursor-default ${cardStyle}"
+                    >
+                      <span class="w-7 h-7 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 ${badgeStyle}">
+                        ${letters[idx]}
+                      </span>
+                      <span class="text-sm sm:text-base font-medium leading-relaxed flex-1">
+                        ${escapeHtml(optText)}
+                      </span>
+                      ${
+                        state.feedbackMode === 'instant' && userAnswer !== undefined && isRightOption
+                          ? '<span class="text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-600 text-white shrink-0">නිවැරදි ✓</span>'
+                          : state.feedbackMode === 'instant' && isSelected && !isRightOption
+                          ? '<span class="text-xs font-extrabold px-2 py-0.5 rounded bg-rose-600 text-white shrink-0">වැරදි ✕</span>'
+                          : ''
+                      }
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Instant Explanation Box -->
+              ${showInstantRationale ? `
+                <div class="p-4 sm:p-5 rounded-xl border mb-6 ${
+                  isCorrectInstant
+                    ? 'bg-emerald-50/80 dark:bg-emerald-950/35 border-emerald-300 dark:border-emerald-800'
+                    : 'bg-amber-50/80 dark:bg-amber-950/35 border-amber-300 dark:border-amber-800'
+                }">
+                  <div class="text-sm font-extrabold mb-1 ${
+                    isCorrectInstant
+                      ? 'text-emerald-800 dark:text-emerald-300'
+                      : 'text-amber-900 dark:text-amber-300'
+                  }">
+                    ${isCorrectInstant ? '✓ ඔබේ පිළිතුර නිවැරදියි!' : `✕ නිවැරදි පිළිතුර: (${letters[q.correct]})`}
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <strong>පැහැදිලි කිරීම:</strong> ${escapeHtml(q.explanation)}
+                  </p>
+                </div>
+              ` : ''}
+
+              <!-- Prev / Next Footer -->
+              <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800 gap-3">
+                <button
+                  type="button"
+                  ${state.currentIndex === 0 ? 'disabled' : ''}
+                  onclick="goToQuestion(${state.currentIndex - 1})"
+                  class="px-4 sm:px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+                >
+                  ← පෙර ප්‍රශ්නය
+                </button>
+
+                ${
+                  state.currentIndex < total - 1
+                    ? `
+                      <button
+                        type="button"
+                        onclick="goToQuestion(${state.currentIndex + 1})"
+                        class="px-5 sm:px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold cursor-pointer transition"
+                      >
+                        ඊළඟ ප්‍රශ්නය →
+                      </button>
+                    `
+                    : `
+                      <button
+                        type="button"
+                        onclick="submitQuiz()"
+                        class="px-5 sm:px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold cursor-pointer transition"
+                      >
+                        ප්‍රතිඵල බලන්න ✓
+                      </button>
+                    `
+                }
+              </div>
+            </div>
+
+            <!-- Question Navigation Palette (4 cols) -->
+            <aside class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+              <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">
+                ප්‍රශ්න සිතියම (Question Palette)
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                ඕනෑම අංකයක් මත Click කර එම ප්‍රශ්නයට යන්න.
+              </p>
+
+              <!-- Legend -->
+              <div class="grid grid-cols-2 gap-2 text-xs mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="w-3.5 h-3.5 rounded bg-emerald-600 inline-block"></span>
+                  <span>පිළිතුරු දුන්</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-3.5 h-3.5 rounded ring-2 ring-sky-500 bg-sky-100 dark:bg-sky-950 inline-block"></span>
+                  <span>වත්මන් ප්‍රශ්නය</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span>
+                  <span>Flag කළ</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-3.5 h-3.5 rounded bg-slate-200 dark:bg-slate-800 inline-block"></span>
+                  <span>පිළිතුරු නොදුන්</span>
+                </div>
+              </div>
+
+              <!-- Number Grid -->
+              <div class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-96 overflow-y-auto pr-1">
+                ${state.activeQuestions.map((item, idx) => {
+                  const isCurrent = idx === state.currentIndex;
+                  const hasAns = state.answers[item.id] !== undefined;
+                  const itemFlag = !!state.flagged[item.id];
+
+                  let btnClass =
+                    'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+                  if (itemFlag) {
+                    btnClass =
+                      'bg-amber-300 dark:bg-amber-500/80 text-slate-950 font-extrabold border-amber-500';
+                  } else if (hasAns) {
+                    btnClass =
+                      'bg-emerald-600 text-white font-bold border-emerald-700';
+                  }
+
+                  const ringClass = isCurrent ? 'ring-2 ring-sky-500 ring-offset-2 dark:ring-offset-slate-900' : '';
+
+                  return `
+                    <button
+                      type="button"
+                      onclick="goToQuestion(${idx})"
+                      class="palette-btn h-9 rounded-lg border text-xs flex items-center justify-center cursor-pointer ${btnClass} ${ringClass}"
+                      title="ප්‍රශ්නය ${idx + 1} (#${item.id})"
+                    >
+                      ${idx + 1}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </aside>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderResultsScreen() {
+      const res = computeResults();
+      const letters = ['A', 'B', 'C', 'D'];
+
+      const filteredList = state.activeQuestions.filter((q, idx) => {
+        const chosen = state.answers[q.id];
+        const isWrong = chosen !== q.correct;
+        const isFlag = !!state.flagged[q.id];
+        q._displayNum = idx + 1;
+        if (state.reviewFilter === 'wrong') return isWrong;
+        if (state.reviewFilter === 'flagged') return isFlag;
+        return true;
+      });
+
+      return `
+        <div class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10">
+          <!-- Score Summary Banner -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm mb-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold mb-2 ${
+                  res.passed
+                    ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300'
+                    : 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300'
+                }">
+                  ${res.passed ? '✓ සාර්ථක මට්ටම (Pass — 75% හෝ වැඩි)' : '📚 තවදුරටත් පුහුණු වන්න (Needs Review < 75%)'}
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+                  ප්‍රතිඵල සාරාංශය (Quiz Results)
+                </h1>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onclick="launchQuiz()"
+                  class="px-4 py-2.5 rounded-xl border border-emerald-600 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-sm font-bold cursor-pointer transition"
+                >
+                  ↻ නැවත උත්සාහ කරන්න
+                </button>
+                <button
+                  type="button"
+                  onclick="resetToStart()"
+                  class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold cursor-pointer transition"
+                >
+                  මුල් පිටුවට (Restart Quiz)
+                </button>
+              </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-xs text-slate-500 dark:text-slate-400 mb-1">ප්‍රතිශතය (Score)</div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">${res.percentage}%</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-xs text-slate-500 dark:text-slate-400 mb-1">නිවැරදි පිළිතුරු</div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">${res.correctCount} / ${res.total}</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-xs text-slate-500 dark:text-slate-400 mb-1">වැරදි පිළිතුරු</div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-400">${res.wrongCount}</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-xs text-slate-500 dark:text-slate-400 mb-1">පිළිතුරු නොදුන්</div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400">${res.unansweredCount}</div>
+              </div>
+            </div>
+
+            <!-- Topic Breakdown -->
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-3">
+              විෂය කොටස් අනුව ලකුණු විස්තරය (Breakdown by Topic)
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${res.bySection.map((sb) => {
+                const secPct = sb.total > 0 ? Math.round((sb.correct / sb.total) * 100) : 0;
+                return `
+                  <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50">
+                    <div class="flex items-center justify-between text-sm font-bold text-slate-900 dark:text-white mb-1">
+                      <span>${escapeHtml(sb.title)}</span>
+                      <span class="text-emerald-700 dark:text-emerald-400">${sb.correct}/${sb.total} (${secPct}%)</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden mt-2">
+                      <div class="h-full bg-emerald-600" style="width: ${secPct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Detailed Question Review -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+              <h2 class="text-xl font-bold text-slate-900 dark:text-white">
+                පිළිතුරු සමාලෝචනය (Answer Review — ${filteredList.length})
+              </h2>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="setReviewFilter('all')"
+                  class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition ${
+                    state.reviewFilter === 'all'
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                  }"
+                >
+                  සියල්ල (${state.activeQuestions.length})
+                </button>
+                <button
+                  type="button"
+                  onclick="setReviewFilter('wrong')"
+                  class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition ${
+                    state.reviewFilter === 'wrong'
+                      ? 'bg-rose-600 text-white'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                  }"
+                >
+                  වැරදි / නොදුන් (${res.wrongCount + res.unansweredCount})
+                </button>
+                <button
+                  type="button"
+                  onclick="setReviewFilter('flagged')"
+                  class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition ${
+                    state.reviewFilter === 'flagged'
+                      ? 'bg-amber-500 text-slate-950'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                  }"
+                >
+                  Flag කළ (${Object.values(state.flagged).filter(Boolean).length})
+                </button>
+              </div>
+            </div>
+
+            ${filteredList.length === 0 ? `
+              <div class="p-8 text-center rounded-xl bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 text-sm">
+                මෙම Filter එක යටතේ පෙන්වීමට ප්‍රශ්න නොමැත.
+              </div>
+            ` : `
+              <div class="space-y-5">
+                ${filteredList.map((q) => {
+                  const chosen = state.answers[q.id];
+                  const isRight = chosen === q.correct;
+                  const secMeta = getSectionMeta(q.section);
+
+                  return `
+                    <div class="p-5 rounded-xl border ${
+                      isRight
+                        ? 'border-emerald-200 dark:border-emerald-900/70 bg-emerald-50/30 dark:bg-emerald-950/15'
+                        : 'border-rose-200 dark:border-rose-900/70 bg-rose-50/30 dark:bg-rose-950/15'
+                    }">
+                      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">
+                          ප්‍රශ්නය ${q._displayNum} (Bank #${q.id}) • ${escapeHtml(secMeta.title)}
+                        </span>
+                        <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${
+                          isRight
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-rose-600 text-white'
+                        }">
+                          ${isRight ? 'නිවැරදි ✓' : chosen === undefined ? 'පිළිතුරු නොදුන්' : 'වැරදි ✕'}
+                        </span>
+                      </div>
+
+                      <div class="text-base font-bold text-slate-900 dark:text-white mb-3">
+                        ${escapeHtml(q.question)}
+                      </div>
+
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3 text-xs sm:text-sm">
+                        ${q.options.map((opt, oIdx) => {
+                          const marker =
+                            oIdx === q.correct
+                              ? 'font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-950/70 border-emerald-400'
+                              : oIdx === chosen
+                              ? 'font-bold text-rose-800 dark:text-rose-300 bg-rose-100/80 dark:bg-rose-950/70 border-rose-400'
+                              : 'text-slate-600 dark:text-slate-400 bg-white/70 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800';
+                          return `
+                            <div class="p-2.5 rounded-lg border ${marker}">
+                              <strong>(${letters[oIdx]})</strong> ${escapeHtml(opt)}
+                              ${oIdx === q.correct ? ' — [නිවැරදි]' : oIdx === chosen ? ' — [ඔබේ තේරීම]' : ''}
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+
+                      <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-white/80 dark:bg-slate-900/80 p-3 rounded-lg border border-slate-200/80 dark:border-slate-800">
+                        <strong>පැහැදිලි කිරීම:</strong> ${escapeHtml(q.explanation)}
+                      </p>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('app');
+      if (!root) return;
+
+      let bodyHtml = '';
+      if (state.screen === 'start') {
+        bodyHtml = renderStartScreen();
+      } else if (state.screen === 'quiz') {
+        bodyHtml = renderQuizScreen();
+      } else if (state.screen === 'results') {
+        bodyHtml = renderResultsScreen();
+      }
+
+      root.innerHTML = `
+        <main class="flex-1 flex flex-col">
+          ${bodyHtml}
+        </main>
+        <footer class="no-print border-t border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 py-4 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+          Development Knitting Interactive Quiz • Technical Leaflet (2026-01-14) • 100 Sinhala MCQs
+        </footer>
+      `;
+    }
+
+    // Global UI handlers called from inline event attributes
+    window.setMode = (m) => {
+      state.mode = m;
+      render();
+    };
+    window.setSection = (secId) => {
+      state.selectedSection = secId;
+      render();
+    };
+    window.setFeedbackMode = (fm) => {
+      state.feedbackMode = fm;
+      render();
+    };
+    window.toggleTimer = (enabled) => {
+      state.timerEnabled = !!enabled;
+      render();
+    };
+    window.setTimerMinutes = (val) => {
+      const parsed = parseInt(val, 10);
+      state.timerMinutes = Number.isNaN(parsed) ? 60 : Math.min(240, Math.max(5, parsed));
+      render();
+    };
+    window.launchQuiz = launchQuiz;
+    window.selectAnswer = selectAnswer;
+    window.toggleFlag = toggleFlag;
+    window.goToQuestion = goToQuestion;
+    window.submitQuiz = submitQuiz;
+    window.resetToStart = resetToStart;
+    window.setReviewFilter = (rf) => {
+      state.reviewFilter = rf;
+      render();
+    };
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
